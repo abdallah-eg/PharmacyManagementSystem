@@ -1,3 +1,8 @@
+// Sale.java — المسؤول: عبدالله حسني (الجزء 4)
+//
+// رأس فاتورة البيع: الرقم، التاريخ، الإجمالي بالقروش، طريقة الدفع (CASH/CARD)،
+// وقائمة البنود. نفس أعمدة جدول sales بالظبط.
+
 package com.pharmacy.model;
 
 import java.math.BigDecimal;
@@ -5,13 +10,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Sale {
+    // saleId بيبقى 0 قبل الحفظ، وبعد الحفظ الـ DAO بيحط الرقم اللي الداتا بيز ولّدته.
     private int saleId;
     private String saleDate;
     private long totalAmountPiasters;
-    private String paymentMethod; // 'CASH' or 'CARD'
+    private String paymentMethod; // طريقة الدفع: كاش ('CASH') أو كارت ('CARD')
     
     private List<SaleItem> items = new ArrayList<>();
 
+    // constructor فاضي للاستخدام العادي، وواحد بكل القيم للقراءة من الداتا بيز.
     public Sale() {}
 
     public Sale(int saleId, String saleDate, long totalAmountPiasters, String paymentMethod) {
@@ -30,6 +37,8 @@ public class Sale {
     public long getTotalAmountPiasters() { return totalAmountPiasters; }
     public void setTotalAmountPiasters(long totalAmountPiasters) { this.totalAmountPiasters = totalAmountPiasters; }
 
+    // تحويل القروش لجنيه للعرض، والعكس في setTotalAmountEgp
+    // (movePointRight(2) معناها اضرب في 100، وlongValueExact بترفض أي كسر).
     public BigDecimal getTotalAmountEgp() {
         return BigDecimal.valueOf(totalAmountPiasters, 2);
     }

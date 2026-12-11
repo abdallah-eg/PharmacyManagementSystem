@@ -1,3 +1,9 @@
+// PurchaseDAO.java — المسؤول: عبدالرحمن يسري (الجزء 5)
+//
+// كل SQL بتاع المشتريات: حفظ فاتورة توريد في معاملة واحدة، قراءة السجل، وقراءة البنود.
+// الحفظ هو المهم: رأس الفاتورة + كل بنودها لازم يتحفظوا مع بعض أو مفيش حاجة تتحفظ.
+// أسئلة متوقعة: إيه المعاملة (Transaction)؟ إيه executeBatch؟ ليه rollback في الـ catch؟
+
 package com.pharmacy.dao;
 
 import com.pharmacy.database.Database;
@@ -10,21 +16,27 @@ import java.util.List;
 
 public class PurchaseDAO {
 
+    // حفظ فاتورة توريد كاملة. الخطوتين: إدخال الرأس (ونأخذ رقمه) ثم إدخال البنود كلها.
     public boolean savePurchase(Purchase purchase) throws SQLException {
+        // استعلام رأس الفاتورة: المورد، التاريخ، رقم الفاتورة الورقي، الإجمالي.
         String insertPurchaseSql = """
             INSERT INTO purchases (supplier_id, purchase_date, invoice_number, total_amount_piasters)
             VALUES (?, ?, ?, ?);
         """;
 
+        // استعلام البند: كل بند بيتحول لصف في purchase_items،
+        // وده اللي بيزوّد المخزون — مفيش أي "زيادة رصيد" على جدول الأدوية.
         String insertItemSql = """
             INSERT INTO purchase_items (purchase_id, medicine_id, batch_number, expiry_date, quantity_received, quantity_remaining, unit_cost_piasters)
             VALUES (?, ?, ?, ?, ?, ?, ?);
         """;
 
         Connection conn = null;
+        // الـ try دي: الكود اللي جواها بيتنفذ بالترتيب، وأول ما يحصل خطأ التنفيذ بيقف ويروح للـ catch بدل ما يكمّل ببيانات ناقصة.
         try {
             conn = Database.getConnection();
-            conn.setAutoCommit(false); // Atomic Transaction
+            // بداية المعاملة: من هنا لحد commit مفيش حاجة بتتحفظ فعليًا.
+            conn.setAutoCommit(false);
 
             int purchaseId;
             try (PreparedStatement ps = conn.prepareStatement(insertPurchaseSql, Statement.RETURN_GENERATED_KEYS)) {
@@ -44,6 +56,10 @@ public class PurchaseDAO {
                 }
             }
 
+            // بنلف على كل بند ونجهّز الصفوف، وبعدين ننفذهم مرة واحدة بـ executeBatch
+            // الـ batch معناها: بنجمع كل الإدخالات في لستة مؤقتة ونبعتها للداتابيز مرة واحدة، بدل إدخال لكل بند لوحده.
+            // (أسرع من تنفيذ كل صف لوحده، وكله جوه نفس المعاملة).
+            // لاحظ: quantity_remaining بيبدأ مساوي للكمية الموردة، وبعدها بينقص مع البيع.
             try (PreparedStatement psItem = conn.prepareStatement(insertItemSql)) {
                 for (PurchaseItem item : purchase.getItems()) {
                     psItem.setInt(1, purchaseId);
@@ -51,16 +67,20 @@ public class PurchaseDAO {
                     psItem.setString(3, item.getBatchNumber().trim());
                     psItem.setString(4, item.getExpiryDate());
                     psItem.setInt(5, item.getQuantityReceived());
-                    psItem.setInt(6, item.getQuantityReceived()); // quantity_remaining = quantity_received initially
+                    psItem.setInt(6, item.getQuantityReceived()); // في أول مرة المتبقي = الكمية الواصلة، لأن لسه مفيش بيع
                     psItem.setLong(7, item.getUnitCostPiasters());
                     psItem.addBatch();
                 }
+                // تنفيذ كل الصفوف المتراكمة مرة واحدة.
                 psItem.executeBatch();
             }
 
+            // لو وصلنا هنا يبقى الرأس وكل البنود اتحفظوا: بنثبّت.
+            // الـ commit معناها: قول للداتابيز ثبّت كل اللي عملناه في المعاملة دي، وبعدها مفيش رجوع.
             conn.commit();
             return true;
 
+        // أي خطأ: rollback للفاتورة كلها — يعني مستحيل تتحفظ فاتورة من غير بنودها.
         } catch (SQLException e) {
             if (conn != null) {
                 try {
@@ -82,6 +102,8 @@ public class PurchaseDAO {
         }
     }
 
+    // سجل المشتريات: JOIN مع suppliers عشان نعرض اسم المورد مش رقمه،
+    // مع فلترة اختيارية بالتاريخ (من - إلى).
     public List<Purchase> getPurchasesHistory(String startDate, String endDate) throws SQLException {
         List<Purchase> list = new ArrayList<>();
         StringBuilder sql = new StringBuilder("""
@@ -124,6 +146,7 @@ public class PurchaseDAO {
         return list;
     }
 
+    // بنود فاتورة معينة: JOIN مع medicines للاسم، مرتبة بترتيب الإدخال.
     public List<PurchaseItem> getPurchaseDetails(int purchaseId) throws SQLException {
         List<PurchaseItem> list = new ArrayList<>();
         String sql = """

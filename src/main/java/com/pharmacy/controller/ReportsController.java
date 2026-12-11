@@ -1,3 +1,12 @@
+// ReportsController.java — المسؤول: عبدالرحمن علام (الجزء 6: التقارير وتصدير CSV)
+//
+// الشاشة دي مفيهاش SQL خاص بيها: بتستعير دوال جاهزة من الـ DAOs الموجودة
+// (SalesDAO للفواتير، PurchaseDAO للمشتريات، MedicineDAO للأدوية، ReportDAO للصلاحيات).
+// شغلها: فلترة بالتاريخ ← عرض في جدول ← تجميع الأرقام ← تصدير CSV يفتح في إكسل بالعربي.
+// 4 تابات: المبيعات، المشتريات، النواقص، رادار الصلاحيات — وكل تاب فيه زرار تصدير.
+// أسئلة متوقعة: إزاي بتجمع الإجمالي؟ إيه اللي بيخلي العربي يبان صح في إكسل؟ إيه FileChooser؟
+// إزاي بتستعير دالة من DAO مش بتاعك؟ (الإجابة: الكنترولر بينده كلاس موجود، مفيش SQL جديد.)
+
 package com.pharmacy.controller;
 
 import com.pharmacy.dao.MedicineDAO;
@@ -27,7 +36,7 @@ import java.util.List;
 
 public class ReportsController {
 
-    // TAB 1: Sales
+    // تاب 1 (المبيعات): تاريخين للفلترة + رقمين (عدد الفواتير والإجمالي) + جدول.
     @FXML private DatePicker dpSalesFrom;
     @FXML private DatePicker dpSalesTo;
     @FXML private Label lblSalesReportCount;
@@ -38,11 +47,12 @@ public class ReportsController {
     @FXML private TableColumn<Sale, String> colRepSaleMethod;
     @FXML private TableColumn<Sale, BigDecimal> colRepSaleTotal;
 
-    // TAB 2: Purchases
+    // تاب 2 (المشتريات): من تاريخ لتاريخ، وعدد فواتير التوريد وإجماليها وجدولها.
     @FXML private DatePicker dpPurchasesFrom;
     @FXML private DatePicker dpPurchasesTo;
     @FXML private Label lblPurchasesReportCount;
     @FXML private Label lblPurchasesReportTotal;
+    // تاب 2 (المشتريات): نفس الفكرة لكن لسجل التوريد.
     @FXML private TableView<Purchase> tblPurchasesReport;
     @FXML private TableColumn<Purchase, Number> colRepPurId;
     @FXML private TableColumn<Purchase, String> colRepPurInvoice;
@@ -50,7 +60,7 @@ public class ReportsController {
     @FXML private TableColumn<Purchase, String> colRepPurDate;
     @FXML private TableColumn<Purchase, BigDecimal> colRepPurTotal;
 
-    // TAB 3: Low Stock
+    // تاب 3 (النواقص): جدول أدوية رصيدها أقل من أو يساوي حد إعادة الطلب.
     @FXML private TableView<Medicine> tblLowStockReport;
     @FXML private TableColumn<Medicine, Number> colRepLowId;
     @FXML private TableColumn<Medicine, String> colRepLowName;
@@ -59,7 +69,7 @@ public class ReportsController {
     @FXML private TableColumn<Medicine, Number> colRepLowLimit;
     @FXML private TableColumn<Medicine, BigDecimal> colRepLowPrice;
 
-    // TAB 4: Expiry Radar
+    // تاب 4 (رادار الصلاحيات): قائمة اختيار المدى (90/60/30 يوم أو المنتهية فقط) + جدول.
     @FXML private ComboBox<String> cmbExpiryFilter;
     @FXML private TableView<ReportDAO.BatchAlert> tblExpiryReport;
     @FXML private TableColumn<ReportDAO.BatchAlert, String> colRepExpName;
@@ -68,12 +78,16 @@ public class ReportsController {
     @FXML private TableColumn<ReportDAO.BatchAlert, Number> colRepExpRemaining;
     @FXML private TableColumn<ReportDAO.BatchAlert, String> colRepExpStatus;
 
+    // الأربع DAOs اللي الشاشة بتستعير منهم. الكنترولر بيكلّمهم مباشرة (مفيش Service هنا)
+    // لأن كل العمليات قراءة وعرض بس، مفيش حفظ أو تعديل.
     private final SalesDAO salesDAO = new SalesDAO();
     private final PurchaseDAO purchaseDAO = new PurchaseDAO();
     private final MedicineDAO medicineDAO = new MedicineDAO();
     private final ReportDAO reportDAO = new ReportDAO();
 
     @FXML
+    // أول تحميل: الفترة الافتراضية من أول الشهر للنهاردة، تجهيز التابات الأربعة،
+    // وتحميل كل تقرير مرة عشان الشاشة تفتح وفيه بيانات.
     public void initialize() {
         LocalDate firstOfMonth = LocalDate.now().withDayOfMonth(1);
         LocalDate today = LocalDate.now();
@@ -94,6 +108,7 @@ public class ReportsController {
         loadExpiryReport();
     }
 
+    // ربط أعمدة تاب المبيعات وتنسيق عمود الإجمالي (رقمين عشريين + ج.م).
     private void setupSalesTab() {
         colRepSaleId.setCellValueFactory(d -> new SimpleIntegerProperty(d.getValue().getSaleId()));
         colRepSaleDate.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getSaleDate()));
@@ -109,6 +124,7 @@ public class ReportsController {
         });
     }
 
+    // ربط أعمدة تاب المشتريات بنفس الطريقة.
     private void setupPurchasesTab() {
         colRepPurId.setCellValueFactory(d -> new SimpleIntegerProperty(d.getValue().getPurchaseId()));
         colRepPurInvoice.setCellValueFactory(d -> new SimpleStringProperty(
@@ -127,6 +143,7 @@ public class ReportsController {
         });
     }
 
+    // تاب النواقص: ربط الأعمدة + تلوين عمود الرصيد بالأحمر لأنه كله نواقص أصلًا.
     private void setupLowStockTab() {
         colRepLowId.setCellValueFactory(d -> new SimpleIntegerProperty(d.getValue().getMedicineId()));
         colRepLowName.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getMedicineName()));
@@ -158,6 +175,7 @@ public class ReportsController {
         });
     }
 
+    // تاب الصلاحيات: قائمة المدى + ربط الأعمدة + بادج الحالة (منتهي/قريب الانتهاء).
     private void setupExpiryTab() {
         cmbExpiryFilter.setItems(FXCollections.observableArrayList(
             "خلال 90 يوماً (90 Days Ahead)",
@@ -190,6 +208,8 @@ public class ReportsController {
     }
 
     @FXML
+    // تقرير المبيعات: بناخد التاريخين، ننده SalesDAO، نعرض الصفوف،
+    // ونجمع الإجمالي في حلقة بجمع BigDecimal (مش double) ونعرضه منسّق.
     public void handleFilterSalesReport() {
         String from = dpSalesFrom.getValue() != null ? dpSalesFrom.getValue().toString() : "";
         String to = dpSalesTo.getValue() != null ? dpSalesTo.getValue().toString() : "";
@@ -209,6 +229,7 @@ public class ReportsController {
     }
 
     @FXML
+    // تقرير المشتريات: نفس الفكرة بالظبط لكن على PurchaseDAO.
     public void handleFilterPurchasesReport() {
         String from = dpPurchasesFrom.getValue() != null ? dpPurchasesFrom.getValue().toString() : "";
         String to = dpPurchasesTo.getValue() != null ? dpPurchasesTo.getValue().toString() : "";
@@ -228,6 +249,8 @@ public class ReportsController {
     }
 
     @FXML
+    // تقرير النواقص: بنجيب الأدوية النشطة كلها وبعدين نفلتر في الجافا
+    // (الرصيد <= حد إعادة الطلب). فلترة في الذاكرة لأن العدد صغير.
     public void loadLowStockReport() {
         try {
             List<Medicine> all = medicineDAO.getMedicines("", "All", "Active");
@@ -239,6 +262,8 @@ public class ReportsController {
     }
 
     @FXML
+    // تقرير الصلاحيات: بنحوّل اختيار المستخدم لعدد أيام (90/60/30/0)،
+    // وننده ReportDAO. لو الاختيار "المنتهية فقط" بنفلتر على EXPIRED بعد ما نستلم النتيجة.
     public void loadExpiryReport() {
         try {
             int days = 90;
@@ -260,8 +285,11 @@ public class ReportsController {
         }
     }
 
-    // CSV EXPORTS with UTF-8 BOM for Arabic support in Excel
+    // تصدير CSV: بنكتب الملف بترميز UTF-8 ومعاه BOM، عشان العربي يفتح سليم في إكسل.
     @FXML
+    // تصدير المبيعات CSV: بنفتح نافذة اختيار مكان الحفظ، وبعدين نكتب الملف.
+    // أول حاجة بتتكتب هي علامة BOM (\uFEFF) — من غيرها إكسل بيقرأ العربي رموز غريبة.
+    // وبعدها سطر العناوين، وبعدين صف لكل فاتورة.
     public void handleExportSalesCSV() {
         List<Sale> items = tblSalesReport.getItems();
         if (items.isEmpty()) {
@@ -273,7 +301,7 @@ public class ReportsController {
         if (file == null) return;
 
         try (PrintWriter writer = new PrintWriter(new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8))) {
-            writer.write('\uFEFF'); // Byte Order Mark for Excel UTF-8 Arabic
+            writer.write('\uFEFF'); // علامة BOM: بايتات في أول الملف بتقول لإكسل إن الترميز UTF-8، فالعربي ما يطلعش رموز غريبة
             writer.println("Invoice ID,Date Time,Payment Method,Total Amount (EGP)");
             for (Sale s : items) {
                 writer.printf("%d,\"%s\",\"%s\",%.2f%n",
@@ -286,6 +314,7 @@ public class ReportsController {
     }
 
     @FXML
+    // تصدير المشتريات CSV بنفس الطريقة (BOM + عناوين + صفوف).
     public void handleExportPurchasesCSV() {
         List<Purchase> items = tblPurchasesReport.getItems();
         if (items.isEmpty()) {
@@ -314,6 +343,7 @@ public class ReportsController {
     }
 
     @FXML
+    // تصدير تقرير النواقص CSV.
     public void handleExportLowStockCSV() {
         List<Medicine> items = tblLowStockReport.getItems();
         if (items.isEmpty()) {
@@ -339,6 +369,7 @@ public class ReportsController {
     }
 
     @FXML
+    // تصدير رادار الصلاحيات CSV.
     public void handleExportExpiryCSV() {
         List<ReportDAO.BatchAlert> items = tblExpiryReport.getItems();
         if (items.isEmpty()) {
@@ -362,6 +393,7 @@ public class ReportsController {
         }
     }
 
+    // نافذة حفظ الملف: اسم افتراضي وفلتر على *.csv، وبترجع null لو المستخدم قفل النافذة.
     private File chooseSaveFile(String defaultName) {
         FileChooser chooser = new FileChooser();
         chooser.setTitle("حفظ التقرير كملف CSV");

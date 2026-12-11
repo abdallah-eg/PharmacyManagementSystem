@@ -1,18 +1,28 @@
+// PurchaseItem.java — المسؤول: عبدالرحمن يسري (الجزء 5)
+//
+// ده أهم كلاس في جزء المشتريات: بند الفاتورة = تشغيلة (Batch).
+// فيه: الدواء، رقم التشغيلة، تاريخ الصلاحية، الكمية الموردة، الكمية المتبقية، سعر الشراء.
+// quantity_received بيفضل ثابت للأبد، وquantity_remaining هو اللي بينقص مع كل بيع —
+// والفرق بينهم هو اللي اتصرف. الرصيد كله في البرنامج مبني على العمود التاني.
+
 package com.pharmacy.model;
 
 import java.math.BigDecimal;
 
 public class PurchaseItem {
+    // purchaseItemId هو نفس اللي بيتسجل في sale_items كـ purchase_item_id،
+    // يعني من خلاله تعرف كل بيع خرج من أنهي تشغيلة.
     private int purchaseItemId;
     private int purchaseId;
     private int medicineId;
-    private String medicineName; // Joined for display
+    private String medicineName; // اسم الدواء جاي مع الاستعلام (JOIN) للعرض بس.
     private String batchNumber;
-    private String expiryDate; // YYYY-MM-DD
+    private String expiryDate; // تاريخ الصلاحية كنص بالشكل سنة-شهر-يوم.
     private int quantityReceived;
     private int quantityRemaining;
     private long unitCostPiasters;
 
+    // constructor فاضي للإنشاء من شاشة التوريد، وواحد بكل القيم للقراءة من الداتا بيز.
     public PurchaseItem() {}
 
     public PurchaseItem(int purchaseItemId, int purchaseId, int medicineId, String batchNumber, 
@@ -64,6 +74,8 @@ public class PurchaseItem {
         }
     }
 
+    // إجمالي البند = سعر الشراء × الكمية الموردة (مش المتبقية).
+    // ده اللي بيتجمع في PurchaseService ليطلع إجمالي الفاتورة.
     public BigDecimal getSubtotalEgp() {
         return getUnitCostEgp().multiply(BigDecimal.valueOf(quantityReceived));
     }

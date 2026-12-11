@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+     reports.fxml — المسؤول: عبدالرحمن علام (الجزء 6)
+     
+     شكل شاشة التقارير: TabPane فيه 4 تابات، كل تاب فيه شريط فلترة/تصدير + كروت أرقام + جدول.
+-->
+
 
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
@@ -7,31 +13,42 @@
       fx:controller="com.pharmacy.controller.ReportsController"
       spacing="14" styleClass="content-area">
 
-    <!-- Header -->
     <HBox alignment="CENTER_LEFT" spacing="16">
         <VBox>
+            <!--
+                 عنوان الشاشة — نفس نمط باقي الشاشات.
+            -->
             <Label text="التقارير الشاملة وتصدير البيانات (Reports &amp; CSV Export)" styleClass="page-header"/>
             <Label text="كشوفات المبيعات، المشتريات، رصيد النواقص، والصلاحيات مع إمكانية التصدير المباشر لملفات Excel/CSV" styleClass="page-subtitle"/>
         </VBox>
     </HBox>
 
     <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
-        <!-- TAB 1: Sales Report -->
+        <!-- تاب 1: تقرير المبيعات. -->
         <Tab text="📊 تقرير المبيعات والإيرادات">
             <VBox spacing="12" style="-fx-padding: 14 0 0 0;">
                 <HBox spacing="12" styleClass="card" alignment="CENTER_LEFT">
                     <Label text="من تاريخ:" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
+                    <!--
+                         تاب المبيعات: تاريخ البداية والنهاية للفلترة.
+                    -->
                     <DatePicker fx:id="dpSalesFrom" prefWidth="140"/>
 
                     <Label text="إلى تاريخ:" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
                     <DatePicker fx:id="dpSalesTo" prefWidth="140"/>
 
+                    <!--
+                         زرار استعراض التقرير: بينادي دالة الفلترة.
+                    -->
                     <Button text="🔍 استعراض التقرير" styleClass="btn-primary" onAction="#handleFilterSalesReport"/>
                     <Region HBox.hgrow="ALWAYS"/>
+                    <!--
+                         زرار التصدير: بيحوّل الجدول اللي على الشاشة لملف CSV.
+                    -->
                     <Button text="📥 تصدير إلى CSV" styleClass="btn-secondary" onAction="#handleExportSalesCSV"/>
                 </HBox>
 
-                <!-- Sales Summary Banner -->
+                <!-- شريط ملخص المبيعات: عدد الفواتير وإجماليها. -->
                 <HBox spacing="16">
                     <VBox styleClass="kpi-card, kpi-highlight-teal" HBox.hgrow="ALWAYS">
                         <Label text="عدد فواتير البيع" styleClass="kpi-title"/>
@@ -44,6 +61,9 @@
                 </HBox>
 
                 <VBox styleClass="card" VBox.vgrow="ALWAYS">
+                    <!--
+                         جدول فواتير المبيعات داخل الفترة المختارة.
+                    -->
                     <TableView fx:id="tblSalesReport" VBox.vgrow="ALWAYS">
                         <columns>
                             <TableColumn fx:id="colRepSaleId" text="رقم الفاتورة" prefWidth="90"/>
@@ -56,7 +76,7 @@
             </VBox>
         </Tab>
 
-        <!-- TAB 2: Purchases Report -->
+        <!-- تاب 2: تقرير المشتريات. -->
         <Tab text="📦 تقرير المشتريات والتوريد">
             <VBox spacing="12" style="-fx-padding: 14 0 0 0;">
                 <HBox spacing="12" styleClass="card" alignment="CENTER_LEFT">
@@ -66,6 +86,9 @@
                     <Label text="إلى تاريخ:" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
                     <DatePicker fx:id="dpPurchasesTo" prefWidth="140"/>
 
+                    <!--
+                         تاب المشتريات: نفس الأزرار لكن على سجل التوريد.
+                    -->
                     <Button text="🔍 استعراض التقرير" styleClass="btn-primary" onAction="#handleFilterPurchasesReport"/>
                     <Region HBox.hgrow="ALWAYS"/>
                     <Button text="📥 تصدير إلى CSV" styleClass="btn-secondary" onAction="#handleExportPurchasesCSV"/>
@@ -83,6 +106,9 @@
                 </HBox>
 
                 <VBox styleClass="card" VBox.vgrow="ALWAYS">
+                    <!--
+                         جدول فواتير المشتريات.
+                    -->
                     <TableView fx:id="tblPurchasesReport" VBox.vgrow="ALWAYS">
                         <columns>
                             <TableColumn fx:id="colRepPurId" text="كود العملية" prefWidth="90"/>
@@ -96,17 +122,23 @@
             </VBox>
         </Tab>
 
-        <!-- TAB 3: Low Stock Report -->
+        <!-- تاب 3: تقرير النواقص. -->
         <Tab text="⚠️ تقرير النواقص وحد إعادة الطلب">
             <VBox spacing="12" style="-fx-padding: 14 0 0 0;">
                 <HBox spacing="12" styleClass="card" alignment="CENTER_LEFT">
                     <Label text="الأدوية التي وصل رصيدها إلى أو أقل من حد الأمان وإعادة الطلب" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
                     <Region HBox.hgrow="ALWAYS"/>
                     <Button text="🔄 تحديث" styleClass="btn-secondary" onAction="#loadLowStockReport"/>
+                    <!--
+                         تاب النواقص: تحديث + تصدير.
+                    -->
                     <Button text="📥 تصدير إلى CSV" styleClass="btn-secondary" onAction="#handleExportLowStockCSV"/>
                 </HBox>
 
                 <VBox styleClass="card" VBox.vgrow="ALWAYS">
+                    <!--
+                         جدول الأدوية الناقصة.
+                    -->
                     <TableView fx:id="tblLowStockReport" VBox.vgrow="ALWAYS">
                         <columns>
                             <TableColumn fx:id="colRepLowId" text="كود" prefWidth="70"/>
@@ -121,11 +153,14 @@
             </VBox>
         </Tab>
 
-        <!-- TAB 4: Expiry Radar Report -->
+        <!-- تاب 4: تقرير رادار الصلاحيات. -->
         <Tab text="⏳ تقرير رادار الصلاحيات">
             <VBox spacing="12" style="-fx-padding: 14 0 0 0;">
                 <HBox spacing="12" styleClass="card" alignment="CENTER_LEFT">
                     <Label text="فلترة النطاق الزمني للصلاحية:" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
+                    <!--
+                         تاب رادار الصلاحيات: اختيار المدى (90/60/30 يوم أو المنتهية فقط).
+                    -->
                     <ComboBox fx:id="cmbExpiryFilter" prefWidth="180"/>
                     <Region HBox.hgrow="ALWAYS"/>
                     <Button text="🔄 تحديث" styleClass="btn-secondary" onAction="#loadExpiryReport"/>
@@ -133,6 +168,9 @@
                 </HBox>
 
                 <VBox styleClass="card" VBox.vgrow="ALWAYS">
+                    <!--
+                         جدول التشغيلات القريبة من الانتهاء أو المنتهية.
+                    -->
                     <TableView fx:id="tblExpiryReport" VBox.vgrow="ALWAYS">
                         <columns>
                             <TableColumn fx:id="colRepExpName" text="اسم الدواء" prefWidth="260"/>

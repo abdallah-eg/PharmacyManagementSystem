@@ -20,8 +20,7 @@ public class App extends Application {
 
     @Override
     public void init() {
-    // init بنفس فكرة MainApp: تجهيز الداتابيز قبل الواجهة.
-        // Initialize SQLite embedded database, tables, and seed data
+    // init بنفس فكرة MainApp: بنجهز داتابيز SQLite المدمجة (الجداول والبيانات التجريبية) قبل ما الواجهة تفتح.
         Database.initializeDatabase();
         // نفس نداء تجهيز الداتابيز.
     }

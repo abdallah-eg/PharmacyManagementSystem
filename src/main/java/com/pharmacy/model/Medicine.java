@@ -1,8 +1,16 @@
+// Medicine.java — المسؤول: عبدالرحمن محمد (الجزء 7: الأدوية والمخزون)
+//
+// كلاس الدواء: بيانات الصنف (الاسم، التصنيف، الباركود، سعر البيع، حد إعادة الطلب، الحالة).
+// مهم للمناقشة: sellableStock مش عمود في الداتا بيز — ده حقل محسوب،
+// بيتملا من استعلام الرصيد الصالح للبيع، ومش بيتحفظ ولا بيتعدل من الشاشة.
+
 package com.pharmacy.model;
 
 import java.math.BigDecimal;
 
 public class Medicine {
+    // الحقول الأساسية بنفس أعمدة جدول medicines.
+    // السعر مخزّن بالقروش (integer) عشان الفلوس مايبقاش فيها أخطاء كسور.
     private int medicineId;
     private String medicineName;
     private String category;
@@ -11,9 +19,11 @@ public class Medicine {
     private int reorderLevel;
     private boolean active;
     
-    // Calculated field: sellable stock (sum of unexpired batches)
+    // حقل محسوب (Calculated) مش مخزّن: مجموع quantity_remaining للتشغيلات غير المنتهية.
+    // عشان كده الشاشة بتقول "المخزون يُحسب تلقائيًا من دفعات الشراء".
     private int sellableStock;
 
+    // constructor فاضي للإنشاء من شاشة الإضافة، وواحد بكل القيم للقراءة من الداتا بيز.
     public Medicine() {}
 
     public Medicine(int medicineId, String medicineName, String category, String barcode, 
@@ -42,7 +52,7 @@ public class Medicine {
     public long getSalePricePiasters() { return salePricePiasters; }
     public void setSalePricePiasters(long salePricePiasters) { this.salePricePiasters = salePricePiasters; }
 
-    // Helper: returns sale price formatted as EGP with 2 decimals
+    // تحويل السعر من قروش لجنيه للعرض، والعكس في setSalePriceEgp (× 100).
     public BigDecimal getSalePriceEgp() {
         return BigDecimal.valueOf(salePricePiasters, 2);
     }
@@ -62,11 +72,13 @@ public class Medicine {
     public int getSellableStock() { return sellableStock; }
     public void setSellableStock(int sellableStock) { this.sellableStock = sellableStock; }
 
+    // قاعدة النقص في مكان واحد: الرصيد <= حد إعادة الطلب.
     public boolean isLowStock() {
         return sellableStock <= reorderLevel;
     }
 
     @Override
+    // اللي بيتعرض في القوائم المنسدلة: اسم الدواء وسعره.
     public String toString() {
         return medicineName + " (" + getSalePriceEgp() + " EGP)";
     }

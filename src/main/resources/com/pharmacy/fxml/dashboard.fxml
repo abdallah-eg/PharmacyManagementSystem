@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+     dashboard.fxml — المسؤول: عبدالله أحمد عبدالمنعم الشامي (الجزء 3)
+     
+     شكل لوحة التحكم: ScrollPane ← VBox ← عنوان ← 4 كروت ← رسم بياني ← جدولين جنب بعض.
+     كل عنصر محتاج بيانات له fx:id، وكل زرار له onAction بيربط بدالة في الكنترولر.
+-->
+
 
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
@@ -9,20 +16,26 @@
             fitToWidth="true" style="-fx-background-color: transparent;">
 
     <VBox spacing="18" styleClass="content-area">
-        <!-- Header & Quick Actions -->
+        <!-- عنوان الشاشة وزرار التحديث السريع. -->
         <HBox alignment="CENTER_LEFT" spacing="16">
             <VBox>
                 <Label text="لوحة التحكم الرئيسية (Dashboard)" styleClass="page-header"/>
                 <Label text="نظرة عامة فورية على مبيعات اليوم، النواقص، وتواريخ الصلاحية الحية" styleClass="page-subtitle"/>
             </VBox>
             <Region HBox.hgrow="ALWAYS"/>
+            <!--
+                 زرار التحديث: بيعيد كل الأرقام من الداتا بيز — مفيد لو حد سجّل بيع من شاشة تانية.
+            -->
             <Button text="🔄 تحديث البيانات" styleClass="btn-secondary" onAction="#refreshDashboard"/>
         </HBox>
 
-        <!-- KPI Summary Cards -->
+        <!-- كروت الأرقام الأربعة (KPIs). -->
         <HBox spacing="14">
             <VBox styleClass="kpi-card, kpi-highlight-teal" HBox.hgrow="ALWAYS">
                 <Label text="إجمالي أصناف الأدوية النشطة" styleClass="kpi-title"/>
+                <!--
+                     كارت 1: إجمالي أصناف الأدوية النشطة. الأرقام بتيجي فاضية (0) وبتتملا من الكود.
+                -->
                 <Label fx:id="lblTotalMedicines" text="0" styleClass="kpi-value"/>
             </VBox>
             <VBox styleClass="kpi-card, kpi-highlight-blue" HBox.hgrow="ALWAYS">
@@ -39,9 +52,11 @@
             </VBox>
         </HBox>
 
-        <!-- Chart: Last 7 Days Sales Trend -->
         <VBox styleClass="card" prefHeight="260">
             <Label text="📈 حركة المبيعات اليومية لآخر 7 أيام (EGP)" styleClass="card-title"/>
+            <!--
+                 الرسم البياني: محورين (CategoryAxis للتاريخ وNumberAxis للفلوس) وبياناته من الكود.
+            -->
             <BarChart fx:id="salesBarChart" legendVisible="false" prefHeight="200">
                 <xAxis>
                     <CategoryAxis label="التاريخ (Date)"/>
@@ -52,11 +67,13 @@
             </BarChart>
         </VBox>
 
-        <!-- Two Data Tables: Low Stock & Expiry Radar -->
+        <!-- جدولين جنب بعض: النواقص ورادار الصلاحية. -->
         <HBox spacing="16">
-            <!-- Low Stock Table -->
             <VBox styleClass="card" HBox.hgrow="ALWAYS" prefWidth="450">
                 <Label text="⚠️ تنبيهات النواقص (Low Stock Alert)" styleClass="card-title"/>
+                <!--
+                     جدول النواقص: 3 أعمدة (اسم الدواء، الرصيد المتاح، حد الطلب).
+                -->
                 <TableView fx:id="tblLowStock" prefHeight="220">
                     <columns>
                         <TableColumn fx:id="colLowName" text="اسم الدواء" prefWidth="220"/>
@@ -66,9 +83,11 @@
                 </TableView>
             </VBox>
 
-            <!-- Expiration Table -->
             <VBox styleClass="card" HBox.hgrow="ALWAYS" prefWidth="550">
                 <Label text="⏳ رادار الصلاحية والأدوية المقتربة من الانتهاء (FEFO Radar)" styleClass="card-title"/>
+                <!--
+                     جدول رادار الصلاحية: 5 أعمدة، وآخر عمود (الحالة) بيتعرض كبادج من الكنترولر.
+                -->
                 <TableView fx:id="tblExpiry" prefHeight="220">
                     <columns>
                         <TableColumn fx:id="colExpName" text="اسم الدواء" prefWidth="180"/>

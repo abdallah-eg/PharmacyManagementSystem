@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+     suppliers.fxml — المسؤول: عبدالرحمن علي (الجزء 2)
+     
+     شكل شاشة الموردين: ملف XML بيوصف العناصر، وfx:controller بيربطها بالكنترولر.
+     كل عنصر ليه fx:id لو الكنترولر محتاج يوصله، وonAction لو عنده زرار بينده دالة.
+     الترتيب: عنوان ← زرار إضافة ← شريط بحث وفلتر ← جدول الموردين.
+-->
+
 
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
@@ -7,30 +15,42 @@
       fx:controller="com.pharmacy.controller.SuppliersController"
       spacing="16" styleClass="content-area">
 
-    <!-- Header -->
     <HBox alignment="CENTER_LEFT" spacing="16">
         <VBox>
+            <!--
+                 عنوان الشاشة + وصف صغير تحته. الكلاسات دي معرّفة في style.css.
+            -->
             <Label text="سجل وإدارة الموردين (Suppliers Management)" styleClass="page-header"/>
             <Label text="إدارة بيانات موردي وشركات الأدوية ومتابعة أرقام الاتصال والعناوين وحالة التفعيل" styleClass="page-subtitle"/>
         </VBox>
         <Region HBox.hgrow="ALWAYS"/>
+        <!--
+             onAction="#اسم_الدالة" معناها: لما تدوس، نادي الدالة دي في الكنترولر.
+        -->
         <Button text="➕ إضافة مورد جديد" styleClass="btn-primary" onAction="#handleNewSupplier"/>
     </HBox>
 
-    <!-- Filters & Search Bar -->
     <HBox spacing="12" styleClass="card" alignment="CENTER_LEFT">
         <Label text="🔍 بحث:" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
+        <!--
+             حقل البحث: مربوط بـ txtSearch في الكنترولر، وأي كتابة فيه بتعيد تحميل الجدول.
+        -->
         <TextField fx:id="txtSearch" promptText="ابحث باسم المورد أو رقم الهاتف أو العنوان..." prefWidth="320"/>
 
         <Label text="الحالة:" style="-fx-font-weight: bold; -fx-text-fill: #475569; -fx-padding: 0 0 0 10px;"/>
+        <!--
+             فلتر الحالة: قائمته بتتملا من الكود (الكل/نشط/معطل) مش من الـ FXML.
+        -->
         <ComboBox fx:id="cmbStatusFilter" prefWidth="140"/>
 
         <Region HBox.hgrow="ALWAYS"/>
         <Button text="🔄 تحديث" styleClass="btn-secondary" onAction="#loadSuppliers"/>
     </HBox>
 
-    <!-- Suppliers TableView -->
     <VBox styleClass="card" VBox.vgrow="ALWAYS">
+        <!--
+             جدول الموردين: الأعمدة معرّفة تحت، وكل عمود له fx:id بيستخدمه الكنترولر في setupTable.
+        -->
         <TableView fx:id="tblSuppliers" VBox.vgrow="ALWAYS">
             <columns>
                 <TableColumn fx:id="colId" text="كود" prefWidth="70"/>

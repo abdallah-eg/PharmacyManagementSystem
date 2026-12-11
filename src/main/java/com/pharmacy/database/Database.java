@@ -49,9 +49,6 @@ public class Database {
     }
 
     // الميثود دي بتفتح اتصال جديد وبتشغّل الـ foreign keys على الاتصال ده قبل ما ترجعه.
-    /**
-     * Obtains a new database connection with foreign keys strictly enabled.
-     */
     public static Connection getConnection() throws SQLException {
     // كل عملية في البرنامج بتفتح اتصال وتقفله بعدها، والقفل بيحصل عند اللي بينده بـ try-with-resources.
         Connection conn = DriverManager.getConnection(getDbUrl());
@@ -67,9 +64,6 @@ public class Database {
     }
 
     // الميثود دي بتتنادى مرة واحدة من MainApp.init() قبل ما أي شاشة تفتح.
-    /**
-     * Initializes all six core database tables and indexes on application startup.
-     */
     public static void initializeDatabase() {
     // بتبني شكل الداتابيز (الجداول والفهارس) ولو الداتا فاضية بتحط البيانات التجريبية.
         String[] ddlStatements = {
@@ -215,9 +209,6 @@ public class Database {
     }
 
     // الميثود دي بتحط بيانات تجريبية أول تشغيل بس، عشان الشاشات تفتح وفيها أرقام قدام الدكتور.
-    /**
-     * Seeds initial practical sample data on fresh installs so the professor sees live data immediately.
-     */
     private static void seedInitialDataIfEmpty(Connection conn) {
     // الميثود private، يعني بتتنادى من جوه الكلاس ده بس، ومحدش بره بيتحكم في البيانات التجريبية.
         try (Statement stmt = conn.createStatement()) {
@@ -228,7 +219,6 @@ public class Database {
             if (rs.next() && rs.getInt(1) == 0) {
             // rs.next() بترجع true لو فيه صف نتيجة، و rs.getInt(1) بتقرا العمود الأول اللي هو العدد، ولو صفر يبقى نحط البيانات.
                 // الموردين: بنحط موردين حقيقيين بأسماء شركات توزيع معروفة عشان الشكل يبقى واقعي في المناقشة.
-                // Insert Suppliers
                 // إدخال الموردين: الاسم والتليفون والعنوان والحالة، و is_active = 1 يعني شغال.
                 stmt.execute("""
                     INSERT INTO suppliers (supplier_name, phone, address, is_active) VALUES
@@ -237,7 +227,6 @@ public class Database {
                 """);
 
                 // الأدوية: خمس أدوية من تصنيفات مختلفة، وكل واحد له باركود وسعر بالقروش وحد إعادة طلب.
-                // Insert Medicines
                 // إدخال الأدوية بنفس ترتيب أعمدة الجدول، والأسعار بالقروش يعني 4500 = 45 جنيه.
                 stmt.execute("""
                     INSERT INTO medicines (medicine_name, category, barcode, sale_price_piasters, reorder_level, is_active) VALUES
@@ -249,7 +238,6 @@ public class Database {
                 """);
 
                 // فاتورة توريد واحدة بتاريخ النهاردة، عشان تبقى هي مصدر التشغيلات اللي تحت.
-                // Insert Initial Purchase Shipment with Batches
                 // رأس الفاتورة: المورد رقم 1، والتاريخ تاريخ الجهاز النهاردة، والإجمالي 85000 قرش.
                 stmt.execute("""
                     INSERT INTO purchases (supplier_id, purchase_date, invoice_number, total_amount_piasters)
@@ -258,7 +246,6 @@ public class Database {
 
                 // التشغيلات: لكل دواء تشغيلة أو أكتر، وبتواريخ صلاحية مختلفة عن قصد عشان الـ FEFO يبان شغال.
                 // لو الدكتور سأل: إزاي دي بتوضح الـ FEFO؟ دواء رقم 1 له تشغيلتين، واحدة تنتهي بعد 60 يوم والتانية بعد سنة، فالبيع لازم ياخد من اللي بعد 60 يوم الأول.
-                // Batches with different expiry dates (demonstrates FEFO)
                 // كل سطر في القايمة دي تشغيلة، والأعمدة بنفس ترتيب الإدخال: الفاتورة، الدواء، رقم التشغيلة، تاريخ الصلاحية، الكمية الواصلة، المتبقي، سعر الشراء.
                 //   السطر الأول: بانادول تشغيلة BATCH-P1 تنتهي بعد 60 يوم، 20 علبة والمتبقي 20 لأن لسه مفيش بيع.
                 //   السطر التاني: نفس الدواء تشغيلة BATCH-P2 تنتهي بعد سنة، 30 علبة. الفرق في الصلاحية بينهم هو اللي الـ FEFO بيرتب عليه.

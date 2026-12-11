@@ -1,17 +1,25 @@
+// SaleItem.java — المسؤول: عبدالله حسني (الجزء 4)
+//
+// بند في فاتورة بيع: مربوط بتشغيلة معينة (purchase_item_id)، وله كمية وسعر وإجمالي.
+// ده اللي بيخلّي الفاتورة دقيقة: كل بند بيقول الدوا خرج من أنهي تشغيلة.
+
 package com.pharmacy.model;
 
 import java.math.BigDecimal;
 
 public class SaleItem {
+    // الحقول: رقم البند، رقم الفاتورة، رقم التشغيلة، والكمية والسعر والإجمالي بالقروش.
+    // وفيه حقلين للعرض بس (اسم الدواء ورقم التشغيلة) بيتحطوا بعد الـ JOIN مش من الجدول.
     private int saleItemId;
     private int saleId;
     private int purchaseItemId;
-    private String medicineName; // Joined for display
-    private String batchNumber;  // Joined for display
+    private String medicineName; // اسم الدواء جاي مع الاستعلام (JOIN) للعرض بس.
+    private String batchNumber;  // رقم التشغيلة جاي مع الاستعلام (JOIN) للعرض بس.
     private int quantity;
     private long unitPricePiasters;
     private long lineTotalPiasters;
 
+    // constructor فاضي + constructor بكل القيم اللي بيستخدمه SalesDAO عند القراءة.
     public SaleItem() {}
 
     public SaleItem(int saleItemId, int saleId, int purchaseItemId, int quantity, 

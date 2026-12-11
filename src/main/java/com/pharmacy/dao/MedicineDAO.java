@@ -1,3 +1,10 @@
+// MedicineDAO.java — المسؤول: عبدالرحمن محمد (الأدوية والمخزون)
+//
+// كل SQL بتاع الأدوية: قراءة بفلاتر، إضافة، تعديل، تغيير حالة، فحص تكرار الباركود.
+// أهم فكرة هنا: الرصيد بييجي من استعلام فرعي (Subquery) على purchase_items،
+// مش من عمود في جدول الأدوية — عشان ما يبقاش عندنا رقمين متعارضين.
+// أسئلة متوقعة: إزاي بتحسب الرصيد؟ إزاي بتضمن إن الباركود مش مكرر؟ إيه الاستعلام الفرعي؟
+
 package com.pharmacy.dao;
 
 import com.pharmacy.database.Database;
@@ -10,10 +17,13 @@ import java.util.List;
 
 public class MedicineDAO {
 
+    // القراءة الرئيسية: بترجع الأدوية مع الرصيد الصالح للبيع محسوب لكل دوا.
+    // الاستعلام مبني حتة حتة حسب الفلاتر (بحث / تصنيف / حالة) والقيم بتتربط بـ PreparedStatement.
     public List<Medicine> getMedicines(String searchQuery, String categoryFilter, String statusFilter) throws SQLException {
         List<Medicine> list = new ArrayList<>();
         String today = LocalDate.now().toString();
 
+        // الـ SELECT هنا بيرجّع صفوف (rows) من الجدول، مش عمود ولا الجدول كله: كل صف دواء واحد، وكل عمود قيمة من الأعمدة المكتوبة بعد كلمة SELECT.
         StringBuilder sql = new StringBuilder("""
             SELECT m.medicine_id, m.medicine_name, m.category, m.barcode, 
                    m.sale_price_piasters, m.reorder_level, m.is_active,
@@ -28,9 +38,12 @@ public class MedicineDAO {
             WHERE 1=1
         """);
 
+        // أول باراميتر دايمًا تاريخ النهاردة — لأنه داخل في حساب الرصيد الصالح.
+        // ترتيب الباراميترز هنا لازم يطابق ترتيب علامات ? في الاستعلام بالظبط.
         List<Object> params = new ArrayList<>();
         params.add(today);
 
+        // البحث في الاسم أو الباركود بنمط %...%.
         if (searchQuery != null && !searchQuery.isBlank()) {
             sql.append(" AND (m.medicine_name LIKE ? OR m.barcode LIKE ?)");
             String pattern = "%" + searchQuery.trim() + "%";
@@ -38,11 +51,13 @@ public class MedicineDAO {
             params.add(pattern);
         }
 
+        // فلتر التصنيف: لو "All" يبقى مفيش شرط.
         if (categoryFilter != null && !categoryFilter.isBlank() && !categoryFilter.equalsIgnoreCase("All")) {
             sql.append(" AND m.category = ?");
             params.add(categoryFilter);
         }
 
+        // فلتر الحالة: Active ← is_active = 1، وInactive ← is_active = 0.
         if (statusFilter != null && !statusFilter.isBlank()) {
             if (statusFilter.equalsIgnoreCase("Active")) {
                 sql.append(" AND m.is_active = 1");
@@ -79,6 +94,8 @@ public class MedicineDAO {
         return list;
     }
 
+    // إضافة دواء: لاحظ إن الباركود الفاضي بيتحول لـ NULL مش نص فاضي،
+    // عشان عمود الباركود Unique ويسمح بأكتر من NULL (أدوية من غير باركود).
     public boolean insertMedicine(Medicine m) throws SQLException {
         String sql = """
             INSERT INTO medicines (medicine_name, category, barcode, sale_price_piasters, reorder_level, is_active)
@@ -104,6 +121,7 @@ public class MedicineDAO {
         }
     }
 
+    // تعديل بيانات الدواء — بدون الحالة (الحالة ليها دالة لوحدها) وبدون الرصيد (محسوب).
     public boolean updateMedicine(Medicine m) throws SQLException {
         String sql = """
             UPDATE medicines 
@@ -130,6 +148,8 @@ public class MedicineDAO {
         }
     }
 
+    // تعطيل/تفعيل: الدواء المعطل مش بيظهر في شاشة البيع ولا في قوائم الإدخال.
+    // التعطيل مش حذف — عشان تاريخ الفواتير القديمة يفضل سليم.
     public boolean setStatus(int medicineId, boolean active) throws SQLException {
         String sql = "UPDATE medicines SET is_active = ? WHERE medicine_id = ?;";
         try (Connection conn = Database.getConnection();
@@ -140,6 +160,8 @@ public class MedicineDAO {
         }
     }
 
+    // فحص تكرار الباركود: بنعدّ الأدوية اللي بنفس الباركود، مع استثناء الدواء نفسه وقت التعديل.
+    // لو العدد صفر يبقى الباركود متاح.
     public boolean isBarcodeUnique(String barcode, Integer excludeMedicineId) throws SQLException {
         if (barcode == null || barcode.isBlank()) return true;
         
@@ -161,6 +183,7 @@ public class MedicineDAO {
         return true;
     }
 
+    // الأدوية المتاحة للبيع: النشطة اللي رصيدها أكبر من صفر (تُستخدم في شاشة الكاشير).
     public List<Medicine> getActiveSellableMedicines() throws SQLException {
         List<Medicine> all = getMedicines("", "All", "Active");
         List<Medicine> sellable = new ArrayList<>();

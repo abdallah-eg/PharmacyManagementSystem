@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+     main-layout.fxml — المسؤول: عبدالرحمن علي (الجزء 2: التنقل والتصميم)
+     
+     الإطار العام للبرنامج: BorderPane فيه شمال (القائمة) ووسط (منطقة المحتوى).
+     الشاشات الستة مش موجودة هنا — بتيجي وتتراكب في contentArea حسب الزرار.
+-->
+
 
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
@@ -7,23 +14,37 @@
             fx:controller="com.pharmacy.controller.MainLayoutController"
             prefWidth="1180.0" prefHeight="760.0">
 
-    <!-- Left Navigation Sidebar -->
     <left>
+        <!--
+             القائمة الجانبية: اسم البرنامج + أزرار التنقل + صندوق حالة النظام تحت.
+        -->
         <VBox styleClass="sidebar">
             <Label text="PharmaCare POS" styleClass="brand-label"/>
             <Label text="Community Pharmacy Desktop" styleClass="brand-subtitle"/>
 
+            <!--
+                 زرار الداشبورد: بيبدأ شغال وله كلاس nav-button-active (الزرار النشط افتراضيًا).
+                 كل زرار ليه onAction بينده دالة show... في MainLayoutController.
+            -->
             <Button fx:id="btnDashboard" text="📊  لوحة التحكم (Dashboard)" styleClass="nav-button, nav-button-active" onAction="#showDashboard"/>
             <Button fx:id="btnSales" text="🛒  نقطة البيع (Sales POS)" styleClass="nav-button" onAction="#showSales"/>
             <Button fx:id="btnMedicines" text="💊  الأدوية (Medicines)" styleClass="nav-button" onAction="#showMedicines"/>
             <Button fx:id="btnPurchases" text="📦  المشتريات (Purchases)" styleClass="nav-button" onAction="#showPurchases"/>
             <Button fx:id="btnSuppliers" text="🏢  الموردون (Suppliers)" styleClass="nav-button" onAction="#showSuppliers"/>
+            <!--
+                 آخر زرار في القائمة: التقارير وتصدير CSV.
+            -->
             <Button fx:id="btnReports" text="📈  التقارير (Reports &amp; CSV)" styleClass="nav-button" onAction="#showReports"/>
 
+            <!--
+                 Region فاضي بياخد كل المساحة الفاضية، فبيدفع صندوق الحالة لتحت خالص.
+            -->
             <Region VBox.vgrow="ALWAYS"/>
 
-            <!-- System Info Footer in Sidebar -->
             <VBox spacing="4" style="-fx-padding: 10px; -fx-background-color: #1e293b; -fx-background-radius: 6px;">
+                <!--
+                     صندوق حالة النظام: بيقول للمستخدم إن البرنامج أوفلاين وقاعدته SQLite.
+                -->
                 <Label text="Offline System Active" style="-fx-text-fill: #10b981; -fx-font-weight: bold; -fx-font-size: 11px;"/>
                 <Label text="SQLite 3 Embedded Engine" style="-fx-text-fill: #94a3b8; -fx-font-size: 10px;"/>
                 <Label text="FEFO Safety Enforced" style="-fx-text-fill: #0ea5e9; -fx-font-size: 10px;"/>
@@ -31,8 +52,10 @@
         </VBox>
     </left>
 
-    <!-- Center Dynamic Viewport -->
     <center>
+        <!--
+             منطقة المحتوى: StackPane فاضية، والكنترولر هو اللي بيحط فيها الشاشة المطلوبة.
+        -->
         <StackPane fx:id="contentArea" styleClass="content-area"/>
     </center>
 
