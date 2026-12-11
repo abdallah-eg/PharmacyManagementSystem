@@ -1,3 +1,12 @@
+// SalesController.java — المسؤول: عبدالله حسني (الجزء 4: شاشة الكاشير)
+//
+// أكبر شاشة في البرنامج: تابين (نقطة البيع + سجل الفواتير).
+// دورة البيع: بحث بالباركود/الاسم ← إضافة للسلة ← خصم ← المدفوع ← إتمام البيع ← فاتورة.
+// السلة في الذاكرة (ObservableList) والجدول مربوط بيها، فأي إضافة أو حذف بتظهر فورًا.
+// الكاشير مش بيعرف تشغيلات ولا FEFO — هو بيطلب دوا وكمية، والـ DAO هو اللي بيختار التشغيلة.
+// أسئلة متوقعة: إزاي الباركود بيرجّع الدواء؟ إزاي الخصم بيتحسب؟ إزاي بتمنع بيع أكتر من الرصيد؟
+// إيه ObservableList؟ إيه الـ Listener؟ إزاي بتعرض فاتورة بعد البيع؟
+
 package com.pharmacy.controller;
 
 import com.pharmacy.dao.MedicineDAO;
@@ -26,14 +35,17 @@ import java.util.Optional;
 
 public class SalesController {
 
+    // الحقول: عناصر الشاشة اللي بنقرأ منها أو نكتب فيها.
+    // التقسيمة: حقول البحث والسلة، حقول الإجمالي والدفع، وحقول سجل الفواتير.
     @FXML private Label lblClock;
 
-    // Search and Cart
+    // الجزء الأول من الشاشة: البحث بالباركود أو الاسم، والكمية، والسلة.
     @FXML private TextField txtBarcodeSearch;
     @FXML private Spinner<Integer> spnQuantity;
     @FXML private Label lblAvailableStockPrompt;
     @FXML private ComboBox<Medicine> cmbQuickMedicine;
 
+    // جدول السلة: 5 أعمدة، آخرها عمود أزرار الحذف (Void لأنه مش بيقرأ قيمة من الكائن).
     @FXML private TableView<CartItem> tblCart;
     @FXML private TableColumn<CartItem, String> colCartName;
     @FXML private TableColumn<CartItem, BigDecimal> colCartPrice;
@@ -41,7 +53,8 @@ public class SalesController {
     @FXML private TableColumn<CartItem, BigDecimal> colCartTotal;
     @FXML private TableColumn<CartItem, Void> colCartAction;
 
-    // Totals & Checkout
+    // الجزء التاني: الإجمالي والخصم والصافي والمدفوع والباقي، وطريقة الدفع.
+    // طريقة الدفع: CASH أو CARD، والافتراضي CASH.
     @FXML private ComboBox<String> cmbPaymentMethod;
     @FXML private Label lblSubtotal;
     @FXML private TextField txtDiscountPercent;
@@ -50,8 +63,8 @@ public class SalesController {
     @FXML private TextField txtPaidAmount;
     @FXML private Label lblChangeDue;
 
-    // Tab 2: Sales History
     @FXML private TextField txtSearchSalesHistory;
+    // جدول سجل الفواتير: رقم الفاتورة، التاريخ، طريقة الدفع، الإجمالي، وزرار عرض البنود.
     @FXML private TableView<Sale> tblSalesHistory;
     @FXML private TableColumn<Sale, Number> colHistSaleId;
     @FXML private TableColumn<Sale, String> colHistSaleDate;
@@ -59,15 +72,22 @@ public class SalesController {
     @FXML private TableColumn<Sale, BigDecimal> colHistSaleTotal;
     @FXML private TableColumn<Sale, Void> colHistSaleActions;
 
+    // السلة نفسها: ليستة قابلة للمراقبة، الجدول مربوط بيها فبيتحدث لوحده.
+    // دي كمان اللي بتتبعت للـ Service عند إتمام البيع.
     private final ObservableList<CartItem> cartItems = FXCollections.observableArrayList();
     private final SalesService salesService = new SalesService();
     private final MedicineDAO medicineDAO = new MedicineDAO();
 
+    // نسخة من الأدوية المتاحة للبيع محفوظة في الذاكرة:
+    // البحث بالباركود بيلف عليها بدل ما يسأل الداتا بيز مع كل حرف — أسرع بكتير.
+    // وبتتحدّث بعد كل بيع أو بزرار "تحديث الأرصدة".
     private List<Medicine> cachedSellableMedicines;
     private BigDecimal currentSubtotal = BigDecimal.ZERO;
     private BigDecimal currentNetTotal = BigDecimal.ZERO;
 
     @FXML
+    // أول تحميل للشاشة: التاريخ، الكمية الافتراضية 1، طرق الدفع، الجداول،
+    // وبعدها تحميل الأدوية المتاحة وسجل الفواتير.
     public void initialize() {
         lblClock.setText(LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, yyyy-MM-dd")));
 
@@ -84,6 +104,8 @@ public class SalesController {
         loadSalesHistory();
     }
 
+    // تجهيز جدول السلة: ربط الأعمدة، تنسيق الأسعار، وزرار حذف في كل صف
+    // بيشيل البند من السلة ويعيد حساب الإجمالي.
     private void setupCartTable() {
         tblCart.setItems(cartItems);
 
@@ -129,6 +151,7 @@ public class SalesController {
         });
     }
 
+    // تجهيز جدول السجل: ربط الأعمدة + زرار "عرض بنود الفاتورة" + بحث فوري بالكتابة.
     private void setupHistoryTable() {
         colHistSaleId.setCellValueFactory(d -> new SimpleIntegerProperty(d.getValue().getSaleId()));
         colHistSaleDate.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getSaleDate()));
@@ -163,6 +186,7 @@ public class SalesController {
         txtSearchSalesHistory.textProperty().addListener((obs, oldVal, newVal) -> loadSalesHistory());
     }
 
+    // الربط الحسابي: أي تغيير في الخصم أو المبلغ المدفوع بيعيد الحساب فورًا (Listener).
     private void setupCalculations() {
         txtDiscountPercent.textProperty().addListener((obs, oldVal, newVal) -> calculateTotals());
         txtPaidAmount.textProperty().addListener((obs, oldVal, newVal) -> calculateChange());
@@ -177,6 +201,7 @@ public class SalesController {
     }
 
     @FXML
+    // بتحمّل الأدوية اللي رصيدها أكبر من صفر وبتحدّث القائمة المنسدلة.
     public void loadSellableMedicines() {
         try {
             cachedSellableMedicines = medicineDAO.getActiveSellableMedicines();
@@ -187,11 +212,13 @@ public class SalesController {
     }
 
     @FXML
+    // البحث بالباركود أو جزء من الاسم: بيلف على النسخة المحفوظة،
+    // ولو لقى الدواء بيضيفه للسلة ويفضّي حقل البحث ويرجّع الكمية لـ 1.
     public void handleSearchEnter() {
         String query = txtBarcodeSearch.getText().trim();
         if (query.isEmpty()) return;
 
-        // Find medicine matching barcode or name
+        // بندور على الدواء: لو النص باركود بنطابقه بالظبط، ولو جزء من الاسم بنطابقه جوه الاسم.
         Medicine found = null;
         for (Medicine m : cachedSellableMedicines) {
             if (query.equalsIgnoreCase(m.getBarcode()) || m.getMedicineName().toLowerCase().contains(query.toLowerCase())) {
@@ -211,6 +238,7 @@ public class SalesController {
     }
 
     @FXML
+    // الاختيار السريع من القائمة المنسدلة — مفيد لو الباركود مش موجود على العلبة.
     public void handleQuickSelect() {
         Medicine selected = cmbQuickMedicine.getValue();
         if (selected == null) {
@@ -222,6 +250,7 @@ public class SalesController {
     }
 
     @FXML
+    // زرار الإضافة: لو فيه باركود مكتوب يبحث، وإلا ياخد المختار من القائمة، وإلا ينبّه المستخدم.
     public void handleAddToCart() {
         if (!txtBarcodeSearch.getText().trim().isEmpty()) {
             handleSearchEnter();
@@ -232,13 +261,15 @@ public class SalesController {
         }
     }
 
+    // إضافة فعلية للسلة مع منع تكرار نفس الدواء: لو موجود بيزوّد الكمية بس.
+    // وأهم تحقق: مجموع الكمية في السلة ما يزيدش عن الرصيد الصالح للبيع.
     private void addMedicineToCart(Medicine med, int qty) {
         if (qty <= 0) {
             showError("الكمية يجب أن تكون أكبر من الصفر.");
             return;
         }
 
-        // Check existing cart quantity
+        // بنشوف الدواء ده موجود في السلة أصلاً ولا لأ، عشان نزوّد الكمية بدل ما نضيف سطر جديد.
         int existingInCart = 0;
         CartItem existingCartItem = null;
         for (CartItem item : cartItems) {
@@ -265,6 +296,8 @@ public class SalesController {
         calculateTotals();
     }
 
+    // حساب الفاتورة: مجموع البنود ← نسبة الخصم (0 لـ 100) ← الصافي.
+    // الحساب بـ BigDecimal مش double عشان الفلوس مايبقاش فيها كسور غلط.
     private void calculateTotals() {
         BigDecimal subtotal = BigDecimal.ZERO;
         for (CartItem item : cartItems) {
@@ -294,6 +327,7 @@ public class SalesController {
         calculateChange();
     }
 
+    // الباقي للعميل = المدفوع − الصافي (ولو المدفوع أقل بيظهر صفر).
     private void calculateChange() {
         BigDecimal paid = BigDecimal.ZERO;
         try {
@@ -312,6 +346,7 @@ public class SalesController {
     }
 
     @FXML
+    // تفريغ السلة وإرجاع الخصم والمدفوع للصفر.
     public void handleClearCart() {
         cartItems.clear();
         calculateTotals();
@@ -320,6 +355,10 @@ public class SalesController {
     }
 
     @FXML
+    // زرار إتمام البيع: أهم دالة في الشاشة.
+    //  1) يتأكد إن السلة مش فاضية. 2) لو دفع نقدي، المدفوع لازم يغطي الصافي.
+    //  3) يبني كائن Sale ويبعته للـ SalesService (اللي بيتحقق وبعدها الـ DAO بينفذ FEFO).
+    //  4) يعرض فاتورة فيها كل التفاصيل. 5) يفضّي السلة ويحدّث الأرصدة والسجل.
     public void handleCompleteSale() {
         if (cartItems.isEmpty()) {
             showError("سلة المشتريات فارغة! أضف أدوية أولاً.");
@@ -331,7 +370,7 @@ public class SalesController {
             paymentMethod = "CASH";
         }
 
-        // Validate Cash payment
+        // لو الدفع كاش: لازم المبلغ المدفوع يغطي الإجمالي، والباقي بيرجع للعميل.
         BigDecimal paid = currentNetTotal;
         if ("CASH".equalsIgnoreCase(paymentMethod)) {
             String paidText = txtPaidAmount.getText().trim();
@@ -359,7 +398,7 @@ public class SalesController {
 
             BigDecimal change = paid.subtract(currentNetTotal);
 
-            // Show Receipt Dialog
+            // بنعرض إيصال فيه رقم الفاتورة والإجمالي والباقي، عشان الكاشير يوريه أو يطبعه للعميل.
             Alert receipt = new Alert(Alert.AlertType.INFORMATION);
             receipt.setTitle("تم إتمام عملية البيع بنجاح");
             receipt.setHeaderText("فاتورة بيع رقم #" + sale.getSaleId() + " (FEFO صرف آلي)");
@@ -394,6 +433,7 @@ public class SalesController {
     }
 
     @FXML
+    // سجل الفواتير مع بحث فوري برقم الفاتورة أو التاريخ (فلترة في الجافا مش SQL).
     public void loadSalesHistory() {
         try {
             String query = txtSearchSalesHistory.getText() != null ? txtSearchSalesHistory.getText().trim().toLowerCase() : "";
@@ -412,6 +452,8 @@ public class SalesController {
         }
     }
 
+    // نافذة بنود الفاتورة: جدول بيتعمل بالكود (مش FXML) وبيتحمّل من SalesDAO،
+    // وفيه عمود التشغيلة اللي اتصرفت — ده اللي يثبت للدكتور إن FEFO اشتغل فعلًا.
     private void showSaleDetailsModal(Sale sale) {
         Dialog<Void> dialog = new Dialog<>();
         dialog.setTitle("تفاصيل فاتورة البيع رقم #" + sale.getSaleId());
@@ -456,6 +498,7 @@ public class SalesController {
         dialog.showAndWait();
     }
 
+    // رسالة خطأ موحّدة للشاشة.
     private void showError(String msg) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle("تنبيه");

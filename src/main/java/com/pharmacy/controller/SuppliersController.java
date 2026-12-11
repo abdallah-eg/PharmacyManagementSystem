@@ -1,3 +1,12 @@
+// SuppliersController.java — المسؤول: عبدالرحمن علي (الجزء 2)
+//
+// كنترولر شاشة الموردين: بيربط ملف suppliers.fxml بجدول suppliers في الداتا بيز.
+// دورة العمل: initialize() ← يجهّز الفلاتر والجدول ← loadSuppliers() يجيب البيانات.
+// الإضافة والتعديل بيحصلوا في نافذة منبثقة (Dialog) فيها GridPane بالحقول.
+// مفيش SQL هنا خالص — كل الكلام مع الداتا بيز رايح للـ SupplierDAO.
+// أسئلة متوقعة: يعني إيه @FXML؟ إيه initialize() وإمتى بتتنادى؟ إزاي الجدول بيربط بالبيانات؟
+// إيه CellValueFactory وإيه CellFactory؟ إزاي بتتحقق من صحة المدخلات؟
+
 package com.pharmacy.controller;
 
 import com.pharmacy.dao.SupplierDAO;
@@ -18,6 +27,8 @@ import java.util.Optional;
 
 public class SuppliersController {
 
+    // الحقول اللي مربوطة بالشاشة بـ @FXML: بتيجي بنفس الـ fx:id اللي في ملف الـ FXML.
+    // لو الـ id مختلف، الحقل يبقى null والبرنامج يضرب NullPointerException عند أول استخدام.
     @FXML private TextField txtSearch;
     @FXML private ComboBox<String> cmbStatusFilter;
 
@@ -29,15 +40,20 @@ public class SuppliersController {
     @FXML private TableColumn<Supplier, Boolean> colStatus;
     @FXML private TableColumn<Supplier, Void> colActions;
 
+    // الكنترولر بيكلّم الـ DAO بس — مفيش اتصال مباشر بقاعدة البيانات من هنا.
     private final SupplierDAO supplierDAO = new SupplierDAO();
 
     @FXML
+    // initialize() بتتنادى أوتوماتيك بعد تحميل الـ FXML وقبل ما الشاشة تظهر.
+    // الترتيب مهم: الفلاتر ← الأعمدة ← تحميل البيانات.
     public void initialize() {
         setupFilters();
         setupTable();
         loadSuppliers();
     }
 
+    // قائمة الحالة (الكل/نشط/معطل) + Listener على البحث والفلتر:
+    // أي حرف تكتبه بينادي loadSuppliers فورًا — كده مفيش زرار بحث مطلوب.
     private void setupFilters() {
         cmbStatusFilter.setItems(FXCollections.observableArrayList("الكل (All)", "نشط (Active)", "معطل (Inactive)"));
         cmbStatusFilter.setValue("الكل (All)");
@@ -46,6 +62,8 @@ public class SuppliersController {
         cmbStatusFilter.valueProperty().addListener((obs, oldVal, newVal) -> loadSuppliers());
     }
 
+    // ربط أعمدة الجدول بالحقول: setCellValueFactory بيقول للعمود يقرأ من أنهي جيت.
+    // والـ setCellFactory بيتحكم في الشكل: الحالة تبقى بادج، والتاريخ والفلوس تتنسّق.
     private void setupTable() {
         colId.setCellValueFactory(d -> new SimpleIntegerProperty(d.getValue().getSupplierId()));
         colName.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getSupplierName()));
@@ -57,6 +75,7 @@ public class SuppliersController {
         ));
         colStatus.setCellValueFactory(d -> new SimpleBooleanProperty(d.getValue().isActive()));
 
+        // بادج الحالة: نشط أخضر / معطل أحمر — بادج = Label صغيرة بكلاس CSS جاهز.
         colStatus.setCellFactory(col -> new TableCell<>() {
             @Override
             protected void updateItem(Boolean active, boolean empty) {
@@ -71,6 +90,8 @@ public class SuppliersController {
             }
         });
 
+        // عمود الأزرار: زرار تعديل وزرار تعطيل/تفعيل في كل صف.
+        // كل زرار بياخد الصف بتاعه من getTableRow().getItem() عشان يعرف يعدل مين.
         colActions.setCellFactory(col -> new TableCell<>() {
             private final Button btnEdit = new Button("تعديل");
             private final Button btnToggle = new Button("تعطيل/تفعيل");
@@ -107,6 +128,8 @@ public class SuppliersController {
     }
 
     @FXML
+    // قراءة البيانات وعرضها: بنحوّل نص الفلتر لحالة Boolean، ونبعت للـ DAO،
+    // وبعدين نحط النتيجة في الجدول عن طريق ObservableList.
     public void loadSuppliers() {
         try {
             String query = txtSearch.getText();
@@ -123,10 +146,14 @@ public class SuppliersController {
     }
 
     @FXML
+    // زرار "إضافة مورد جديد": بينده على نفس النافذة بـ null (يعني إضافة مش تعديل).
     public void handleNewSupplier() {
         showSupplierDialog(null);
     }
 
+    // نافذة الإضافة/التعديل. الفكرة إنها دالة واحدة تخدم الحالتين:
+    // لو existing = null يبقى إضافة، ولو فيه قيمة يبقى تعديل بياناته.
+    // setResultConverter بياخد اللي المستخدم كتبه ويحوّله لكائن Supplier قبل ما النافذة تقفل.
     private void showSupplierDialog(Supplier existing) {
         Dialog<Supplier> dialog = new Dialog<>();
         dialog.setTitle(existing == null ? "إضافة مورد جديد" : "تعديل بيانات المورد");
@@ -175,6 +202,8 @@ public class SuppliersController {
             return null;
         });
 
+        // showAndWait بترجع النتيجة بعد ما المستخدم يدوس حفظ أو إلغاء.
+        // ifPresent معناها: نفّذ الحفظ بس لو فيه كائن رجع فعلًا (مش إلغاء).
         Optional<Supplier> result = dialog.showAndWait();
         result.ifPresent(s -> {
             try {
@@ -190,6 +219,7 @@ public class SuppliersController {
         });
     }
 
+    // رسالة خطأ موحّدة — كل الأخطاء في الشاشة بتظهر بنفس الشكل.
     private void showError(String msg) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle("تنبيه");

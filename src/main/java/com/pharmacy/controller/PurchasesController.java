@@ -1,3 +1,12 @@
+// PurchasesController.java — المسؤول: عبدالرحمن يسري (الجزء 5: شاشة المشتريات)
+//
+// شاشة التوريد: تابين — تسجيل فاتورة جديدة، وسجل الفواتير السابقة.
+// في تاب الإدخال: اختيار المورد والتاريخ ← إضافة بنود (دواء + تشغيلة + صلاحية + كمية + سعر)
+// ← الإجمالي بيتحسب لوحده ← "ترحيل وحفظ" بيحفظ الفاتورة ويزوّد المخزون.
+// ملاحظة للمناقشة: ملفات الموردين (شاشة الموردين وSupplierDAO) بتاعة عبدالرحمن علي.
+// هنا بنستخدم SupplierDAO قراءة بس عشان نعرض أسماء الموردين في القائمة وفي السجل.
+// أسئلة متوقعة: إزاي بتتأكد إن التاريخ مش في الماضي؟ ليه البند هو التشغيلة؟ إزاي المخزون بيزيد؟
+
 package com.pharmacy.controller;
 
 import com.pharmacy.dao.MedicineDAO;
@@ -23,7 +32,8 @@ import java.util.List;
 
 public class PurchasesController {
 
-    // Tab 1: New Invoice
+    // حقول تاب الإدخال: المورد، رقم الفاتورة، تاريخ الفاتورة،
+    // وحقول إضافة بند: الدواء، التشغيلة، الصلاحية، الكمية، سعر الشراء.
     @FXML private ComboBox<Supplier> cmbSupplier;
     @FXML private TextField txtInvoiceNumber;
     @FXML private DatePicker dpPurchaseDate;
@@ -34,6 +44,7 @@ public class PurchasesController {
     @FXML private TextField txtQuantity;
     @FXML private TextField txtCostPrice;
 
+    // جدول بنود الفاتورة الجديدة: 7 أعمدة آخرها حذف البند.
     @FXML private TableView<PurchaseItem> tblNewItems;
     @FXML private TableColumn<PurchaseItem, String> colItemName;
     @FXML private TableColumn<PurchaseItem, String> colItemBatch;
@@ -46,8 +57,8 @@ public class PurchasesController {
     @FXML private Label lblItemsCount;
     @FXML private Label lblGrandTotal;
 
-    // Tab 2: History
     @FXML private TextField txtSearchHistory;
+    // جدول السجل: رقم الفاتورة، المورد، التاريخ، الإجمالي، عدد البنود، وعرض البنود.
     @FXML private TableView<Purchase> tblHistory;
     @FXML private TableColumn<Purchase, Number> colHistId;
     @FXML private TableColumn<Purchase, String> colHistInvoice;
@@ -57,12 +68,14 @@ public class PurchasesController {
     @FXML private TableColumn<Purchase, Number> colHistItems;
     @FXML private TableColumn<Purchase, Void> colHistActions;
 
+    // بنود الفاتورة الجديدة في الذاكرة — مش بتتحفظ غير لما تدوس حفظ.
     private final ObservableList<PurchaseItem> newInvoiceItems = FXCollections.observableArrayList();
     private final PurchaseService purchaseService = new PurchaseService();
     private final SupplierDAO supplierDAO = new SupplierDAO();
     private final MedicineDAO medicineDAO = new MedicineDAO();
 
     @FXML
+    // أول تحميل: تاريخ النهاردة افتراضي، تجهيز الجدولين، تحميل القوائم والسجل.
     public void initialize() {
         dpPurchaseDate.setValue(LocalDate.now());
         setupNewItemsTable();
@@ -71,6 +84,7 @@ public class PurchasesController {
         loadHistory();
     }
 
+    // القوائم المنسدلة: الموردين النشطين بس، والأدوية النشطة بس.
     private void loadDropdowns() {
         try {
             List<Supplier> suppliers = supplierDAO.getSuppliers("", true);
@@ -83,6 +97,7 @@ public class PurchasesController {
         }
     }
 
+    // تجهيز جدول البنود: ربط الأعمدة + تنسيق الأسعار + زرار حذف البند.
     private void setupNewItemsTable() {
         tblNewItems.setItems(newInvoiceItems);
 
@@ -130,6 +145,7 @@ public class PurchasesController {
         });
     }
 
+    // تجهيز جدول السجل: ربط الأعمدة + زرار عرض البنود + بحث فوري.
     private void setupHistoryTable() {
         colHistId.setCellValueFactory(d -> new SimpleIntegerProperty(d.getValue().getPurchaseId()));
         colHistInvoice.setCellValueFactory(d -> new SimpleStringProperty(
@@ -169,6 +185,8 @@ public class PurchasesController {
     }
 
     @FXML
+    // إضافة بند للفاتورة: تحقق من كل حقل، وأهم تحقق إن تاريخ الصلاحية في المستقبل
+    // (الدوا المنتهي مايدخلش المخزن أصلًا). وبعدها بنفضّي الحقول عشان البند اللي بعده.
     public void handleAddItem() {
         Medicine selectedMed = cmbMedicine.getValue();
         if (selectedMed == null) {
@@ -222,7 +240,7 @@ public class PurchasesController {
         newInvoiceItems.add(item);
         updateInvoiceTotals();
 
-        // Reset item fields
+        // بنفضّي حقول البند بعد الإضافة، عشان نضيف اللي بعده بسرعة.
         cmbMedicine.setValue(null);
         txtBatchNumber.clear();
         dpExpiryDate.setValue(null);
@@ -230,6 +248,7 @@ public class PurchasesController {
         txtCostPrice.clear();
     }
 
+    // تحديث عدد الأصناف والإجمالي كل ما بند يتضاف أو يتشال.
     private void updateInvoiceTotals() {
         lblItemsCount.setText("عدد الأصناف: " + newInvoiceItems.size());
         BigDecimal total = BigDecimal.ZERO;
@@ -240,6 +259,7 @@ public class PurchasesController {
     }
 
     @FXML
+    // تفريغ الفاتورة كلها والرجوع لتاريخ النهاردة.
     public void handleClearInvoice() {
         newInvoiceItems.clear();
         updateInvoiceTotals();
@@ -249,6 +269,9 @@ public class PurchasesController {
     }
 
     @FXML
+    // زرار الحفظ: المورد والتاريخ والبنود مطلوبين، وبعدها بنبني كائن Purchase
+    // ونبعته للـ PurchaseService اللي بيتحقق ويحفظ في معاملة واحدة.
+    // بعد النجاح: رسالة تأكيد + تفريغ الشاشة + تحديث السجل.
     public void handleSavePurchase() {
         Supplier supplier = cmbSupplier.getValue();
         if (supplier == null) {
@@ -291,6 +314,7 @@ public class PurchasesController {
     }
 
     @FXML
+    // سجل المشتريات مع بحث فوري برقم الفاتورة أو اسم المورد.
     public void loadHistory() {
         try {
             String query = txtSearchHistory.getText() != null ? txtSearchHistory.getText().trim().toLowerCase() : "";
@@ -309,6 +333,8 @@ public class PurchasesController {
         }
     }
 
+    // نافذة بنود الفاتورة: بتعرض الكمية الموردة والمتبقي بالمخزن لكل تشغيلة —
+    // ومن هنا تقدر تشرح إزاي الرصيد بينقص مع البيع.
     private void showPurchaseDetailsModal(Purchase purchase) {
         Dialog<Void> dialog = new Dialog<>();
         dialog.setTitle("تفاصيل بنود الفاتورة رقم #" + purchase.getPurchaseId());

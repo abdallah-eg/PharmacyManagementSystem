@@ -24,7 +24,6 @@ public class MainApp extends Application {
     @Override
     public void init() {
     // ميثود init موجودة في Application وبنعيد تعريفها هنا، وبتتنفذ مرة واحدة قبل start.
-        // Initialize SQLite tables, indexes, and seed sample data
         Database.initializeDatabase();
         // بنجهز الداتابيز: بنعمل الجداول والفهارس، ولو أول تشغيل بنحط البيانات التجريبية.
         // لو الدكتور سأل: ليه التجهيز هنا مش في start؟ عشان لو حصل في start الشاشة تكون بدأت تقرا من جداول لسه ما اتعملتش.

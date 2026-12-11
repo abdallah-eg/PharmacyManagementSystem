@@ -1,3 +1,13 @@
+// ReportDAO.java — المسؤول: عبدالله أحمد عبدالمنعم الشامي (الجزء 3: لوحة التحكم)
+//
+// كل استعلامات الأرقام اللي بتظهر في لوحة التحكم. مفيش هنا أي تعديل بيانات — قراءة بس.
+// الملف فيه 3 كلاسات صغيرة جوه (static nested classes) بتشيل النتائج:
+//   DashboardKPIs : الأرقام الأربعة اللي فوق.
+//   BatchAlert    : تنبيه تشغيلة (اسم الدواء، التشغيلة، الصلاحية، المتبقي، الحالة).
+//   LowStockItem  : دواء ناقص (الاسم، الرصيد الصالح، حد إعادة الطلب).
+// ليه كلاسات مش جدول في الداتا بيز؟ لأنها حوامل نتائج للتقارير، مش كيانات ليها جدول.
+// أسئلة متوقعة: ليه كلاسات مساعدة؟ إيه معنى COALESCE وSUM وsubstr؟ إزاي الرصيد الصالح بيتحسب؟
+
 package com.pharmacy.dao;
 
 import com.pharmacy.database.Database;
@@ -12,6 +22,7 @@ import java.util.Map;
 
 public class ReportDAO {
 
+    // حامل نتيجة: 4 قيم بس. الحقول final والقراءة بجيت — يعني الكائن ميتغيرش بعد إنشائه.
     public static class DashboardKPIs {
         private final int totalMedicines;
         private final int totalSellableStock;
@@ -31,6 +42,7 @@ public class ReportDAO {
         public int lowStockCount() { return lowStockCount; }
     }
 
+    // حامل نتيجة لسطر تنبيه صلاحية واحد.
     public static class BatchAlert {
         private final String medicineName;
         private final String batchNumber;
@@ -53,6 +65,7 @@ public class ReportDAO {
         public String status() { return status; }
     }
 
+    // حامل نتيجة لسطر نقص مخزون واحد.
     public static class LowStockItem {
         private final String medicineName;
         private final int sellableStock;
@@ -69,6 +82,11 @@ public class ReportDAO {
         public int reorderLevel() { return reorderLevel; }
     }
 
+    // أهم دالة في الملف: بتفتح اتصال واحد وتنفّذ 4 استعلامات وترجع الأرقام الأربعة:
+    //  1) عدد الأدوية النشطة.
+    //  2) مجموع الرصيد الصالح للبيع (مجموع quantity_remaining للتشغيلات غير المنتهية).
+    //  3) مبيعات النهاردة (مجموع total_amount_piasters لليوم).
+    //  4) عدد الأدوية اللي وصلت لحد إعادة الطلب.
     public DashboardKPIs getDashboardKPIs() throws SQLException {
         String today = LocalDate.now().toString();
         int totalMedicines = 0;
@@ -77,13 +95,15 @@ public class ReportDAO {
         int lowStockCount = 0;
 
         try (Connection conn = Database.getConnection()) {
-            // Total Active Medicines
+            // الرقم الأول: عدد الأصناف النشطة بس (is_active = 1).
             try (Statement s = conn.createStatement();
                  ResultSet rs = s.executeQuery("SELECT COUNT(*) FROM medicines WHERE is_active = 1;")) {
                 if (rs.next()) totalMedicines = rs.getInt(1);
             }
 
-            // Total Sellable Stock across all active unexpired batches
+            // الرقم الثاني: الرصيد الصالح للبيع. مش عمود في جدول الأدوية —
+            // بيتحسب بجمع quantity_remaining من التشغيلات اللي لسه صلاحيتها سارية.
+            // COALESCE معناها: لو مفيش صفوف (NULL) رجّع 0 بدل NULL.
             try (PreparedStatement ps = conn.prepareStatement("""
                 SELECT COALESCE(SUM(pi.quantity_remaining), 0)
                 FROM purchase_items pi
@@ -98,7 +118,8 @@ public class ReportDAO {
                 }
             }
 
-            // Today's Sales Total
+            // الرقم الثالث: مبيعات النهاردة. substr بترجع أول 10 حروف من التاريخ (yyyy-MM-dd)
+            // عشان نقارن بالتاريخ بس ونستغنى عن الساعة لو موجودة.
             try (PreparedStatement ps = conn.prepareStatement("""
                 SELECT COALESCE(SUM(total_amount_piasters), 0)
                 FROM sales
@@ -110,7 +131,8 @@ public class ReportDAO {
                 }
             }
 
-            // Low Stock Medicines Count
+            // الرقم الرابع: عدد النواقص. المنطق: حد إعادة الطلب أكبر من أو يساوي الرصيد الحالي.
+            // لاحظ إن الاستعلام الفرعي (Subquery) بيتكرر مرتين — مرة للحساب ومرة للعرض.
             try (PreparedStatement ps = conn.prepareStatement("""
                 SELECT COUNT(*)
                 FROM medicines m
@@ -130,6 +152,8 @@ public class ReportDAO {
             }
         }
 
+        // تجميع النتيجة في كائن واحد. السعر بيتحول من قروش لجنيه بالقسمة على 100
+        // (BigDecimal.valueOf(piasters, 2) يعني رقمين عشريين).
         return new DashboardKPIs(
             totalMedicines,
             totalSellableStock,
@@ -138,6 +162,7 @@ public class ReportDAO {
         );
     }
 
+    // جدول النواقص: نفس منطق الرقم الرابع لكن بيرجع صفوف مفصّلة، مرتبة بالأقل رصيدًا.
     public List<LowStockItem> getLowStockMedicines() throws SQLException {
         List<LowStockItem> list = new ArrayList<>();
         String today = LocalDate.now().toString();
@@ -180,6 +205,8 @@ public class ReportDAO {
         return list;
     }
 
+    // رادار الصلاحية: بيجيب التشغيلات اللي فيها رصيد وتاريخ انتهائها قبل (النهاردة + عدد الأيام).
+    // الحالة بتتحسب في الجافا: لو التاريخ قبل النهاردة يبقى EXPIRED، وإلا EXPIRING_SOON.
     public List<BatchAlert> getExpirationAlerts(int maxDaysAhead) throws SQLException {
         List<BatchAlert> list = new ArrayList<>();
         String today = LocalDate.now().toString();
@@ -214,11 +241,13 @@ public class ReportDAO {
         return list;
     }
 
+    // الرسم البياني: بنجهّز خريطة فيها آخر 7 أيام كلها بصفر الأول (LinkedHashMap بيحافظ على الترتيب)،
+    // وبعدين نملأ الأيام اللي فيها مبيعات. كده الأيام الفاضية تظهر بصفر مش ناقصة من الرسم.
     public Map<String, BigDecimal> getLast7DaysSalesChartData() throws SQLException {
         Map<String, BigDecimal> chartMap = new LinkedHashMap<>();
         LocalDate today = LocalDate.now();
 
-        // Initialize 7 days with zero
+        // بنجهّز السبعة أيام بصفر الأول، عشان اليوم اللي مفيهوش بيع يظهر صفر بدل ما يختفي من الرسم.
         for (int i = 6; i >= 0; i--) {
             LocalDate d = today.minusDays(i);
             chartMap.put(d.toString(), BigDecimal.ZERO);

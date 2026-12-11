@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+     medicines.fxml — المسؤول: عبدالرحمن محمد
+     
+     شكل شاشة الأدوية: عنوان + زرار إضافة + شريط فلاتر (بحث/تصنيف/حالة) + جدول الأدوية.
+-->
+
 
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
@@ -7,33 +13,49 @@
       fx:controller="com.pharmacy.controller.MedicinesController"
       spacing="16" styleClass="content-area">
 
-    <!-- Header -->
     <HBox alignment="CENTER_LEFT" spacing="16">
         <VBox>
+            <!--
+                 عنوان الشاشة ووصفها.
+            -->
             <Label text="كتالوج وإدارة الأدوية (Medicines Catalog)" styleClass="page-header"/>
             <Label text="تعريف الأدوية، أسعار البيع، وحد إعادة الطلب (المخزون يُحسب تلقائياً من دفعات الشراء)" styleClass="page-subtitle"/>
         </VBox>
         <Region HBox.hgrow="ALWAYS"/>
+        <!--
+             زرار إضافة دواء جديد.
+        -->
         <Button text="➕ إضافة دواء جديد" styleClass="btn-primary" onAction="#handleNewMedicine"/>
     </HBox>
 
-    <!-- Filters and Search Bar -->
+    <!-- شريط الفلاتر والبحث. -->
     <HBox spacing="12" styleClass="card" alignment="CENTER_LEFT">
         <Label text="🔍 بحث:" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
+        <!--
+             حقل البحث بالاسم أو الباركود — بيعيد التحميل مع كل حرف.
+        -->
         <TextField fx:id="txtSearch" promptText="ابحث باسم الدواء أو الباركود الدولي..." prefWidth="280"/>
         
         <Label text="التصنيف:" style="-fx-font-weight: bold; -fx-text-fill: #475569; -fx-padding: 0 0 0 10px;"/>
+        <!--
+             فلتر التصنيف: قائمته بتتملا من الكود بالتصنيفات الستة + "الكل".
+        -->
         <ComboBox fx:id="cmbCategoryFilter" prefWidth="160"/>
 
         <Label text="الحالة:" style="-fx-font-weight: bold; -fx-text-fill: #475569; -fx-padding: 0 0 0 10px;"/>
+        <!--
+             فلتر الحالة: الكل / نشط / معطل.
+        -->
         <ComboBox fx:id="cmbStatusFilter" prefWidth="120"/>
 
         <Region HBox.hgrow="ALWAYS"/>
         <Button text="مسح الفلاتر" styleClass="btn-secondary" onAction="#handleClearFilters"/>
     </HBox>
 
-    <!-- Medicines TableView -->
     <VBox styleClass="card" VBox.vgrow="ALWAYS">
+        <!--
+             جدول الأدوية: الأعمدة معرّفة تحت، وكل عمود له fx:id بيستخدمه الكنترولر.
+        -->
         <TableView fx:id="tblMedicines" VBox.vgrow="ALWAYS">
             <columns>
                 <TableColumn fx:id="colId" text="كود" prefWidth="55"/>

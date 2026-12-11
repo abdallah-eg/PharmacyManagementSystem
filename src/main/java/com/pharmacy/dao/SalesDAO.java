@@ -23,10 +23,6 @@ public class SalesDAO {
 // كلاس SalesDAO فيه الـ FEFO وتنفيذ البيع، ومفيش فيه أي كود واجهة ولا أزرار.
 
     // الميثود الرئيسية: بتنفذ البيع كله أو مفيش حاجة خالص، ودي أهم ميثود في المشروع كله.
-    /**
-     * Executes a complete sale transaction with FEFO batch allocation.
-     * All operations occur in ONE atomic database transaction.
-     */
     public boolean processSale(Sale sale, List<CartItem> cart) throws SQLException {
     // بترجع true لو البيع نجح، وبترمي SQLException لو فشلت بعد ما تعمل rollback.
     // لو الدكتور سأل: ليه throws SQLException؟ عشان اللي بينده هو اللي يقرر يعرض إيه للكاشير، والـ DAO ما يعرفش حاجة عن الشاشات.
@@ -89,12 +85,11 @@ public class SalesDAO {
         // من هنا لآخر الميثود كل حاجة جوه try واحدة، فأي غلط بيروح للـ catch.
             conn = Database.getConnection();
             // بنفتح اتصال جديد من Database، والـ foreign keys شغالة عليه.
-            conn.setAutoCommit(false); // Atomic Transaction
+            conn.setAutoCommit(false);
             // بنقفل الحفظ التلقائي، يعني من اللحظة دي مفيش حاجة بتتحفظ فعليًا غير لما نقول commit.
             // لو الدكتور سأل: ليه setAutoCommit(false)؟ عشان البيع كله معاملة واحدة: يا الفاتورة وخصم المخزون يتحفظوا مع بعض، يا مفيش حاجة خالص.
 
             // الخطوة الأولى: إدخال رأس الفاتورة وأخذ الرقم اللي الداتابيز ولّدته.
-            // 1. Insert Sales Header
             int saleId;
             // المتغير ده هيشيل رقم الفاتورة الجديد، وعشان كده معرفينه بره الـ try بتاعت الـ PreparedStatement.
             try (PreparedStatement ps = conn.prepareStatement(insertSaleSql, Statement.RETURN_GENERATED_KEYS)) {
@@ -125,7 +120,6 @@ public class SalesDAO {
             }
 
             // الخطوة التانية: بنلف على كل دواء في السلة وبننفذ عليه الـ FEFO، كله جوه نفس المعاملة.
-            // 2. Process each cart item through FEFO
             for (CartItem cartItem : cart) {
             // اللوب على بنود السلة، وكل بند بيتعامل معاه لوحده بس جوه نفس المعاملة.
                 int requiredQty = cartItem.getQuantity();
@@ -136,7 +130,7 @@ public class SalesDAO {
                 // سعر الوحدة بالقروش، و long عشان الأرقام الكبيرة ما تفيضش.
 
                 // هنا بنجيب التشغيلات الصالحة مرتبة بالأقرب انتهاءً، وده تنفيذ الـ FEFO.
-                // Fetch unexpired batches ordered by earliest expiry date (FEFO)
+                // الـ SELECT بتاع التشغيلات بيرجّع صفوف (rows) من جدول purchase_items: كل صف تشغيلة، وكل عمود قيمة من الأعمدة المكتوبة بعد SELECT.
                 List<BatchCandidate> batches = new ArrayList<>();
                 // لستة فاضية هنجمع فيها التشغيلات اللي رجعت من الاستعلام.
                 try (PreparedStatement psBatch = conn.prepareStatement(findBatchesSql)) {
@@ -159,7 +153,7 @@ public class SalesDAO {
                     }
                 }
 
-                // Verify sufficient unexpired stock
+                // بنجمع المتاح من كل التشغيلات الصالحة، ولو أقل من المطلوب بنوقف البيع كله.
                 int totalAvailable = batches.stream().mapToInt(b -> b.qtyRemaining).sum();
                 // بنجمع الرصيد المتاح من كل التشغيلات الصالحة، و stream بيلف على اللستة ويجمع الكميات.
                 if (totalAvailable < requiredQty) {
@@ -170,7 +164,6 @@ public class SalesDAO {
                 }
 
                 // هنا الخصم الفعلي: بنلف على التشغيلات بترتيب الـ FEFO ونخصم من كل واحدة لحد ما الكمية تكمل.
-                // Deduct from batches using FEFO order
                 int remainingToDeduct = requiredQty;
                 // ده الرصيد اللي لسه محتاجين نخصمه، وبيقل كل ما نخصم من تشغيلة.
                 for (BatchCandidate batch : batches) {
@@ -183,7 +176,6 @@ public class SalesDAO {
                     // لو الدكتور سأل: إزاي بند واحد بيتقسم على أكتر من تشغيلة؟ هنا بالظبط: بناخد اللي في التشغيلة الأول، والباقي بنكمل بيه على اللي بعدها، وبنكتب بند بيع لكل جزء.
 
                     // الخصم المحمي: التحديث بينجح بس لو الرصيد لسه كافي والتشغيلة لسه صالحة.
-                    // Execute Guarded Stock Deduction
                     try (PreparedStatement psDeduct = conn.prepareStatement(guardedDeductionSql)) {
                     // بنحضر استعلام الخصم على نفس الاتصال، يعني جوه نفس المعاملة.
                         psDeduct.setInt(1, takeQty);
@@ -208,7 +200,6 @@ public class SalesDAO {
                     }
 
                     // بنكتب بند البيع، ومربوط بالتشغيلة اللي خصمنا منها بالظبط.
-                    // Insert Sale Item record linking to this specific batch
                     long lineTotal = Math.multiplyExact(unitPrice, (long) takeQty);
                     // إجمالي البند = سعر الوحدة × الكمية، و Math.multiplyExact بترمي Exception لو الرقم كبر أوي بدل ما ترجع رقم غلط.
                     // لو الدكتور سأل: ليه multiplyExact؟ عشان لو الناتج تعدى حدود long الضرب العادي بيلف ويرجع رقم سالب غلط، دي بترمي Exception بدل الغلط الصامت.

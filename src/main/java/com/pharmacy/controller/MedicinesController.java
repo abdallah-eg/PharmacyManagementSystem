@@ -1,3 +1,10 @@
+// MedicinesController.java — المسؤول: عبدالرحمن محمد (شاشة الأدوية والمخزون)
+//
+// شاشة "تعريف" الأدوية: الاسم، التصنيف، الباركود، سعر البيع، حد إعادة الطلب.
+// الرصيد بيظهر هنا بس — مبيتعدلش من الشاشة، لأنه محسوب من التشغيلات.
+// فيه بحث فوري + فلتر تصنيف + فلتر حالة + إضافة/تعديل في نافذة + تعطيل/تفعيل.
+// أسئلة متوقعة: ليه مفيش حقل رصيد في شاشة الإضافة؟ إزاي بتتحقق من المدخلات؟ إيه GridPane؟
+
 package com.pharmacy.controller;
 
 import com.pharmacy.dao.MedicineDAO;
@@ -21,10 +28,12 @@ import java.util.Optional;
 
 public class MedicinesController {
 
+    // حقول الشاشة: البحث، فلتر التصنيف، فلتر الحالة، والجدول بـ 10 أعمدة.
     @FXML private TextField txtSearch;
     @FXML private ComboBox<String> cmbCategoryFilter;
     @FXML private ComboBox<String> cmbStatusFilter;
 
+    // جدول الأدوية: آخر عمود فيه زرارين (تعديل + تعطيل/تفعيل).
     @FXML private TableView<Medicine> tblMedicines;
     @FXML private TableColumn<Medicine, Number> colId;
     @FXML private TableColumn<Medicine, String> colName;
@@ -36,16 +45,20 @@ public class MedicinesController {
     @FXML private TableColumn<Medicine, Boolean> colStatus;
     @FXML private TableColumn<Medicine, Void> colActions;
 
+    // الشاشة بتستخدم الـ DAO للقراءة والتعديل، والـ InventoryService للتصنيفات.
     private final MedicineDAO medicineDAO = new MedicineDAO();
     private final InventoryService inventoryService = new InventoryService();
 
     @FXML
+    // أول تحميل: الفلاتر ← الأعمدة ← تحميل الأدوية.
     public void initialize() {
         setupFilters();
         setupTable();
         loadMedicines();
     }
 
+    // الفلاتر: قائمة التصنيف من InventoryService، وقائمة الحالة ثابتة،
+    // وثلاث Listeners: أي تغيير في البحث أو أي فلتر بيعيد تحميل الجدول فورًا.
     private void setupFilters() {
         cmbCategoryFilter.getItems().add("الكل (All)");
         cmbCategoryFilter.getItems().addAll(inventoryService.getAllowedCategories());
@@ -59,6 +72,8 @@ public class MedicinesController {
         cmbStatusFilter.valueProperty().addListener((obs, oldVal, newVal) -> loadMedicines());
     }
 
+    // تجهيز الأعمدة: تنسيق السعر، تلوين الرصيد (أحمر لو أقل من حد الطلب، أخضر لو كافي)،
+    // بادج الحالة، وزرارين في كل صف.
     private void setupTable() {
         colId.setCellValueFactory(d -> new SimpleIntegerProperty(d.getValue().getMedicineId()));
         colName.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getMedicineName()));
@@ -71,7 +86,7 @@ public class MedicinesController {
         colReorder.setCellValueFactory(d -> new SimpleIntegerProperty(d.getValue().getReorderLevel()));
         colStatus.setCellValueFactory(d -> new SimpleBooleanProperty(d.getValue().isActive()));
 
-        // Format Price
+        // عمود السعر: بنعرضه بالجنيه وبمنزلتين عشريتين (مثلاً 45.00 ج.م).
         colPrice.setCellFactory(col -> new TableCell<>() {
             @Override
             protected void updateItem(BigDecimal price, boolean empty) {
@@ -84,7 +99,7 @@ public class MedicinesController {
             }
         });
 
-        // Highlight Stock
+        // عمود المخزون: أحمر لو الرصيد أقل من أو يساوي حد إعادة الطلب، وأخضر لو الرصيد كويس.
         colStock.setCellFactory(col -> new TableCell<>() {
             @Override
             protected void updateItem(Number stock, boolean empty) {
@@ -104,7 +119,7 @@ public class MedicinesController {
             }
         });
 
-        // Status Badge
+        // عمود الحالة: شارة (Badge) خضراء مكتوب فيها نشط، وحمراء مكتوب فيها معطل.
         colStatus.setCellFactory(col -> new TableCell<>() {
             @Override
             protected void updateItem(Boolean active, boolean empty) {
@@ -119,7 +134,7 @@ public class MedicinesController {
             }
         });
 
-        // Action Buttons (Edit & Toggle)
+        // عمود الأزرار: زرار تعديل وزرار تعطيل/تفعيل جنب بعض في HBox.
         colActions.setCellFactory(col -> new TableCell<>() {
             private final Button btnEdit = new Button("تعديل");
             private final Button btnToggle = new Button("تعطيل/تفعيل");
@@ -155,6 +170,8 @@ public class MedicinesController {
         });
     }
 
+    // تحويل اختيارات الفلاتر من العربي للإنجليزي اللي الـ DAO بيفهمه،
+    // وبعدين تحميل النتيجة في الجدول.
     private void loadMedicines() {
         try {
             String query = txtSearch.getText();
@@ -174,6 +191,7 @@ public class MedicinesController {
     }
 
     @FXML
+    // مسح كل الفلاتر والرجوع لعرض الكل.
     public void handleClearFilters() {
         txtSearch.clear();
         cmbCategoryFilter.setValue("الكل (All)");
@@ -182,10 +200,14 @@ public class MedicinesController {
     }
 
     @FXML
+    // زرار إضافة دواء جديد: بيفتح نفس النافذة بـ null.
     public void handleNewMedicine() {
         showMedicineDialog(null);
     }
 
+    // نافذة إضافة/تعديل الدواء: GridPane فيه 5 حقول،
+    // والتحقق جوه setResultConverter (اسم مطلوب، سعر مش سالب، حد طلب مش سالب).
+    // لاحظ: مفيش حقل رصيد — الرصيد بيتحسب من التشغيلات.
     private void showMedicineDialog(Medicine existing) {
         Dialog<Medicine> dialog = new Dialog<>();
         dialog.setTitle(existing == null ? "إضافة دواء جديد للكتالوج" : "تعديل بيانات الدواء");
@@ -259,11 +281,12 @@ public class MedicinesController {
             return null;
         });
 
+        // بعد الحفظ: فحص تكرار الباركود، وبعدها إضافة أو تعديل، وبعدها إعادة تحميل الجدول.
         Optional<Medicine> result = dialog.showAndWait();
         result.ifPresent(med -> {
             try {
                 if (existing == null) {
-                    // Check barcode uniqueness
+                    // فحص إن الباركود مش مستخدم لدواء تاني قبل ما نحفظ.
                     if (med.getBarcode() != null && !medicineDAO.isBarcodeUnique(med.getBarcode(), null)) {
                         showError("الباركود مسجل مسبقاً لدواء آخر!");
                         return;
