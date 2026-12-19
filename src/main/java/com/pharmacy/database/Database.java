@@ -222,19 +222,19 @@ public class Database {
                 // إدخال الموردين: الاسم والتليفون والعنوان والحالة، و is_active = 1 يعني شغال.
                 stmt.execute("""
                     INSERT INTO suppliers (supplier_name, phone, address, is_active) VALUES
-                    ('الشركة المتحدة للصيادلة (United Pharmacists)', '01012345678', 'برج العرب، الإسكندرية', 1),
-                    ('شركة ابن سينا فارما (Ibnsina Pharma)', '01298765432', 'سموحة، الإسكندرية', 1);
+                    ('United Pharmacists', '01012345678', 'Borg El Arab, Alexandria', 1),
+                    ('Ibnsina Pharma', '01298765432', 'Smouha, Alexandria', 1);
                 """);
 
                 // الأدوية: خمس أدوية من تصنيفات مختلفة، وكل واحد له باركود وسعر بالقروش وحد إعادة طلب.
                 // إدخال الأدوية بنفس ترتيب أعمدة الجدول، والأسعار بالقروش يعني 4500 = 45 جنيه.
                 stmt.execute("""
                     INSERT INTO medicines (medicine_name, category, barcode, sale_price_piasters, reorder_level, is_active) VALUES
-                    ('بانادول إكسترا (Panadol Extra)', 'Painkillers', '6221234567890', 4500, 15, 1),
-                    ('أوجمنتين 1 جم (Augmentin 1g)', 'Antibiotics', '6229876543210', 9500, 10, 1),
-                    ('فيتامين سي 1000 (C-Retard 1000)', 'Vitamins', '6224567890123', 3200, 20, 1),
-                    ('كونجستال أقراص (Congestal Tablets)', 'Cold and Flu', '6227890123456', 2800, 12, 1),
-                    ('بانثينول كريم (Panthenol Cream)', 'Skincare', '6223456789012', 2000, 8, 1);
+                    ('Panadol Extra', 'Painkillers', '6221234567890', 4500, 15, 1),
+                    ('Augmentin 1g', 'Antibiotics', '6229876543210', 9500, 10, 1),
+                    ('C-Retard 1000', 'Vitamins', '6224567890123', 3200, 20, 1),
+                    ('Congestal Tablets', 'Cold and Flu', '6227890123456', 2800, 12, 1),
+                    ('Panthenol Cream', 'Skincare', '6223456789012', 2000, 8, 1);
                 """);
 
                 // فاتورة توريد واحدة بتاريخ النهاردة، عشان تبقى هي مصدر التشغيلات اللي تحت.
