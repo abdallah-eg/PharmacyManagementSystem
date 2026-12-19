@@ -40,8 +40,8 @@
                         <!--
                              حقل الباركود: Enter فيه بينادي البحث ويضيف الدواء للسلة على طول (سرعة الكاشير).
                         -->
-                        <TextField fx:id="txtBarcodeSearch" promptText="Scan barcode or type medicine name..."
-                                   prefWidth="300" onAction="#handleSearchEnter"/>
+                        <TextField fx:id="txtBarcodeSearch" promptText="Scan barcode or name..."
+                                   prefWidth="230" onAction="#handleSearchEnter"/>
 
                         <Label text="Qty" minWidth="-Infinity" style="-fx-font-weight: bold; -fx-text-fill: #334155;"/>
                         <Spinner fx:id="spnQuantity" prefWidth="90" editable="true"/>
@@ -52,7 +52,7 @@
                         <Button text="Add" minWidth="-Infinity" styleClass="btn-primary" onAction="#handleAddToCart"/>
 
                         <Region HBox.hgrow="ALWAYS"/>
-                        <Label fx:id="lblAvailableStockPrompt" text="" style="-fx-font-weight: bold; -fx-text-fill: #0284c7;"/>
+                        <Label fx:id="lblAvailableStockPrompt" text="" minWidth="-Infinity" style="-fx-font-weight: bold; -fx-text-fill: #0284c7;"/>
                     </HBox>
 
                     <HBox spacing="10" styleClass="card" alignment="CENTER_LEFT">
@@ -132,7 +132,7 @@
                     </VBox>
 
                     <HBox alignment="CENTER_LEFT" spacing="10">
-                        <Label text="Paid:" style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #334155;"/>
+                        <Label text="Paid:" minWidth="-Infinity" style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #334155;"/>
                         <Region HBox.hgrow="ALWAYS"/>
                         <!--
                              المبلغ المدفوع: بيتحسب منه الباقي للعميل.

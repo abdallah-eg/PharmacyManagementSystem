@@ -112,7 +112,7 @@
                     <TableView fx:id="tblPurchasesReport" VBox.vgrow="ALWAYS">
                         <columns>
                             <TableColumn fx:id="colRepPurId" text="ID" prefWidth="39"/>
-                            <TableColumn fx:id="colRepPurInvoice" text="ID" prefWidth="114"/>
+                            <TableColumn fx:id="colRepPurInvoice" text="Invoice No." prefWidth="114"/>
                             <TableColumn fx:id="colRepPurSupplier" text="Supplier / Company" prefWidth="147"/>
                             <TableColumn fx:id="colRepPurDate" text="Purchase Date" prefWidth="112"/>
                             <TableColumn fx:id="colRepPurTotal" text="Invoice Total (EGP)" prefWidth="139"/>
