@@ -9,6 +9,8 @@
 
 package com.pharmacy.controller;
 
+import java.util.Locale;
+
 import com.pharmacy.dao.MedicineDAO;
 import com.pharmacy.dao.SupplierDAO;
 import com.pharmacy.model.Medicine;
@@ -24,10 +26,13 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
+import javafx.util.StringConverter;
 
 import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 
 public class PurchasesController {
@@ -77,6 +82,8 @@ public class PurchasesController {
     @FXML
     // أول تحميل: تاريخ النهاردة افتراضي، تجهيز الجدولين، تحميل القوائم والسجل.
     public void initialize() {
+        useEnglishDatePicker(dpPurchaseDate);
+        useEnglishDatePicker(dpExpiryDate);
         dpPurchaseDate.setValue(LocalDate.now());
         setupNewItemsTable();
         setupHistoryTable();
@@ -112,7 +119,7 @@ public class PurchasesController {
             @Override
             protected void updateItem(BigDecimal val, boolean empty) {
                 super.updateItem(val, empty);
-                setText((empty || val == null) ? null : String.format("%.2f EGP", val));
+                setText((empty || val == null) ? null : String.format(Locale.US, "%.2f EGP", val));
             }
         });
 
@@ -120,12 +127,12 @@ public class PurchasesController {
             @Override
             protected void updateItem(BigDecimal val, boolean empty) {
                 super.updateItem(val, empty);
-                setText((empty || val == null) ? null : String.format("%.2f EGP", val));
+                setText((empty || val == null) ? null : String.format(Locale.US, "%.2f EGP", val));
             }
         });
 
         colItemAction.setCellFactory(col -> new TableCell<>() {
-            private final Button btnRemove = new Button("🗑️ Remove");
+            private final Button btnRemove = new Button("Remove");
             {
                 btnRemove.setStyle("-fx-font-size: 11px; -fx-text-fill: #dc2626;");
                 btnRemove.setOnAction(e -> {
@@ -160,7 +167,7 @@ public class PurchasesController {
             @Override
             protected void updateItem(BigDecimal val, boolean empty) {
                 super.updateItem(val, empty);
-                setText((empty || val == null) ? null : String.format("%.2f EGP", val));
+                setText((empty || val == null) ? null : String.format(Locale.US, "%.2f EGP", val));
             }
         });
 
@@ -255,7 +262,7 @@ public class PurchasesController {
         for (PurchaseItem it : newInvoiceItems) {
             total = total.add(it.getSubtotalEgp());
         }
-        lblGrandTotal.setText(String.format("%.2f EGP", total));
+        lblGrandTotal.setText(String.format(Locale.US, "%.2f EGP", total));
     }
 
     @FXML
@@ -339,7 +346,7 @@ public class PurchasesController {
         Dialog<Void> dialog = new Dialog<>();
         dialog.setTitle("Invoice Items - Purchase #" + purchase.getPurchaseId());
         dialog.setHeaderText("Supplier: " + purchase.getSupplierName() + " | Date: " + purchase.getPurchaseDate() 
-            + " | Total: " + String.format("%.2f EGP", purchase.getTotalAmountEgp()));
+            + " | Total: " + String.format(Locale.US, "%.2f EGP", purchase.getTotalAmountEgp()));
         dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
 
         TableView<PurchaseItem> table = new TableView<>();
@@ -364,7 +371,7 @@ public class PurchasesController {
         colQRem.setPrefWidth(100);
 
         TableColumn<PurchaseItem, String> colCost = new TableColumn<>("Cost Price");
-        colCost.setCellValueFactory(d -> new SimpleStringProperty(String.format("%.2f EGP", d.getValue().getUnitCostEgp())));
+        colCost.setCellValueFactory(d -> new SimpleStringProperty(String.format(Locale.US, "%.2f EGP", d.getValue().getUnitCostEgp())));
         colCost.setPrefWidth(110);
 
         table.getColumns().addAll(colMed, colB, colE, colQRec, colQRem, colCost);
@@ -389,5 +396,29 @@ public class PurchasesController {
         alert.setHeaderText(null);
         alert.setContentText(msg);
         alert.showAndWait();
+    }
+
+    // الـ DatePicker الافتراضي بيعرض التاريخ بلغة الويندوز (وأرقام عربية على ويندوز عربي).
+    // الدالة دي بتثبت العرض والقراءة على صيغة واحدة وأرقام إنجليزية.
+    private static void useEnglishDatePicker(DatePicker picker) {
+        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd", Locale.US);
+        picker.setConverter(new StringConverter<LocalDate>() {
+            @Override
+            public String toString(LocalDate date) {
+                return date == null ? "" : fmt.format(date);
+            }
+
+            @Override
+            public LocalDate fromString(String text) {
+                if (text == null || text.trim().isEmpty()) {
+                    return null;
+                }
+                try {
+                    return LocalDate.parse(text.trim(), fmt);
+                } catch (DateTimeParseException e) {
+                    return picker.getValue();
+                }
+            }
+        });
     }
 }

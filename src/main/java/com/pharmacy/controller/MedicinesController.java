@@ -7,6 +7,8 @@
 
 package com.pharmacy.controller;
 
+import java.util.Locale;
+
 import com.pharmacy.dao.MedicineDAO;
 import com.pharmacy.model.Medicine;
 import com.pharmacy.service.InventoryService;
@@ -94,7 +96,7 @@ public class MedicinesController {
                 if (empty || price == null) {
                     setText(null);
                 } else {
-                    setText(String.format("%.2f EGP", price));
+                    setText(String.format(Locale.US, "%.2f EGP", price));
                 }
             }
         });

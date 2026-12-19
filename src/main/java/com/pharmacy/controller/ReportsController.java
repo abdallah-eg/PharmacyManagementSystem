@@ -9,6 +9,8 @@
 
 package com.pharmacy.controller;
 
+import java.util.Locale;
+
 import com.pharmacy.dao.MedicineDAO;
 import com.pharmacy.dao.PurchaseDAO;
 import com.pharmacy.dao.ReportDAO;
@@ -22,6 +24,7 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import javafx.util.StringConverter;
 import javafx.stage.FileChooser;
 
 import java.io.File;
@@ -32,6 +35,8 @@ import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 
 public class ReportsController {
@@ -89,6 +94,11 @@ public class ReportsController {
     // أول تحميل: الفترة الافتراضية من أول الشهر للنهاردة، تجهيز التابات الأربعة،
     // وتحميل كل تقرير مرة عشان الشاشة تفتح وفيه بيانات.
     public void initialize() {
+        useEnglishDatePicker(dpSalesFrom);
+        useEnglishDatePicker(dpSalesTo);
+        useEnglishDatePicker(dpPurchasesFrom);
+        useEnglishDatePicker(dpPurchasesTo);
+
         LocalDate firstOfMonth = LocalDate.now().withDayOfMonth(1);
         LocalDate today = LocalDate.now();
 
@@ -119,7 +129,7 @@ public class ReportsController {
             @Override
             protected void updateItem(BigDecimal val, boolean empty) {
                 super.updateItem(val, empty);
-                setText((empty || val == null) ? null : String.format("%.2f EGP", val));
+                setText((empty || val == null) ? null : String.format(Locale.US, "%.2f EGP", val));
             }
         });
     }
@@ -138,7 +148,7 @@ public class ReportsController {
             @Override
             protected void updateItem(BigDecimal val, boolean empty) {
                 super.updateItem(val, empty);
-                setText((empty || val == null) ? null : String.format("%.2f EGP", val));
+                setText((empty || val == null) ? null : String.format(Locale.US, "%.2f EGP", val));
             }
         });
     }
@@ -156,7 +166,7 @@ public class ReportsController {
             @Override
             protected void updateItem(BigDecimal val, boolean empty) {
                 super.updateItem(val, empty);
-                setText((empty || val == null) ? null : String.format("%.2f EGP", val));
+                setText((empty || val == null) ? null : String.format(Locale.US, "%.2f EGP", val));
             }
         });
 
@@ -216,13 +226,13 @@ public class ReportsController {
         try {
             List<Sale> sales = salesDAO.getSalesHistory(from, to);
             tblSalesReport.setItems(FXCollections.observableArrayList(sales));
-            lblSalesReportCount.setText(String.format("%,d", sales.size()));
+            lblSalesReportCount.setText(String.format(Locale.US, "%,d", sales.size()));
 
             BigDecimal total = BigDecimal.ZERO;
             for (Sale s : sales) {
                 total = total.add(s.getTotalAmountEgp());
             }
-            lblSalesReportTotal.setText(String.format("%,.2f", total));
+            lblSalesReportTotal.setText(String.format(Locale.US, "%,.2f", total));
         } catch (SQLException e) {
             showError("Failed to load the sales report: " + e.getMessage());
         }
@@ -236,13 +246,13 @@ public class ReportsController {
         try {
             List<Purchase> purchases = purchaseDAO.getPurchasesHistory(from, to);
             tblPurchasesReport.setItems(FXCollections.observableArrayList(purchases));
-            lblPurchasesReportCount.setText(String.format("%,d", purchases.size()));
+            lblPurchasesReportCount.setText(String.format(Locale.US, "%,d", purchases.size()));
 
             BigDecimal total = BigDecimal.ZERO;
             for (Purchase p : purchases) {
                 total = total.add(p.getTotalAmountEgp());
             }
-            lblPurchasesReportTotal.setText(String.format("%,.2f", total));
+            lblPurchasesReportTotal.setText(String.format(Locale.US, "%,.2f", total));
         } catch (SQLException e) {
             showError("Failed to load the purchases report: " + e.getMessage());
         }
@@ -304,7 +314,7 @@ public class ReportsController {
             writer.write('\uFEFF'); // علامة BOM: بايتات في أول الملف بتقول لإكسل إن الترميز UTF-8، فالعربي ما يطلعش رموز غريبة
             writer.println("Invoice ID,Date Time,Payment Method,Total Amount (EGP)");
             for (Sale s : items) {
-                writer.printf("%d,\"%s\",\"%s\",%.2f%n",
+                writer.printf(Locale.US, "%d,\"%s\",\"%s\",%.2f%n",
                     s.getSaleId(), s.getSaleDate(), s.getPaymentMethod(), s.getTotalAmountEgp());
             }
             showSuccess("Sales report exported successfully to:\n" + file.getAbsolutePath());
@@ -329,7 +339,7 @@ public class ReportsController {
             writer.write('\uFEFF');
             writer.println("Purchase ID,Invoice Number,Supplier Name,Purchase Date,Total Amount (EGP)");
             for (Purchase p : items) {
-                writer.printf("%d,\"%s\",\"%s\",\"%s\",%.2f%n",
+                writer.printf(Locale.US, "%d,\"%s\",\"%s\",\"%s\",%.2f%n",
                     p.getPurchaseId(),
                     p.getInvoiceNumber() != null ? p.getInvoiceNumber() : "",
                     p.getSupplierName(),
@@ -358,7 +368,7 @@ public class ReportsController {
             writer.write('\uFEFF');
             writer.println("Medicine ID,Medicine Name,Category,Current Sellable Stock,Reorder Level,Sale Price (EGP)");
             for (Medicine m : items) {
-                writer.printf("%d,\"%s\",\"%s\",%d,%d,%.2f%n",
+                writer.printf(Locale.US, "%d,\"%s\",\"%s\",%d,%d,%.2f%n",
                     m.getMedicineId(), m.getMedicineName(), m.getCategory(),
                     m.getSellableStock(), m.getReorderLevel(), m.getSalePriceEgp());
             }
@@ -384,7 +394,7 @@ public class ReportsController {
             writer.write('\uFEFF');
             writer.println("Medicine Name,Batch Number,Expiry Date,Remaining Quantity,Status");
             for (ReportDAO.BatchAlert b : items) {
-                writer.printf("\"%s\",\"%s\",\"%s\",%d,\"%s\"%n",
+                writer.printf(Locale.US, "\"%s\",\"%s\",\"%s\",%d,\"%s\"%n",
                     b.medicineName(), b.batchNumber(), b.expiryDate(), b.remainingQuantity(), b.status());
             }
             showSuccess("Expiry report exported successfully to:\n" + file.getAbsolutePath());
@@ -416,5 +426,29 @@ public class ReportsController {
         alert.setHeaderText(null);
         alert.setContentText(msg);
         alert.showAndWait();
+    }
+
+    // الـ DatePicker الافتراضي بيعرض التاريخ بلغة الويندوز (وأرقام عربية على ويندوز عربي).
+    // الدالة دي بتثبت العرض والقراءة على صيغة واحدة وأرقام إنجليزية.
+    private static void useEnglishDatePicker(DatePicker picker) {
+        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd", Locale.US);
+        picker.setConverter(new StringConverter<LocalDate>() {
+            @Override
+            public String toString(LocalDate date) {
+                return date == null ? "" : fmt.format(date);
+            }
+
+            @Override
+            public LocalDate fromString(String text) {
+                if (text == null || text.trim().isEmpty()) {
+                    return null;
+                }
+                try {
+                    return LocalDate.parse(text.trim(), fmt);
+                } catch (DateTimeParseException e) {
+                    return picker.getValue();
+                }
+            }
+        });
     }
 }

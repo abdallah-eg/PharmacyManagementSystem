@@ -26,15 +26,15 @@
                  زرار الداشبورد: بيبدأ شغال وله كلاس nav-button-active (الزرار النشط افتراضيًا).
                  كل زرار ليه onAction بينده دالة show... في MainLayoutController.
             -->
-            <Button fx:id="btnDashboard" text="📊  Dashboard" styleClass="nav-button, nav-button-active" onAction="#showDashboard"/>
-            <Button fx:id="btnSales" text="🛒  Sales POS" styleClass="nav-button" onAction="#showSales"/>
-            <Button fx:id="btnMedicines" text="💊  Medicines" styleClass="nav-button" onAction="#showMedicines"/>
-            <Button fx:id="btnPurchases" text="📦  Purchases" styleClass="nav-button" onAction="#showPurchases"/>
-            <Button fx:id="btnSuppliers" text="🏢  Suppliers" styleClass="nav-button" onAction="#showSuppliers"/>
+            <Button fx:id="btnDashboard" text="Dashboard" styleClass="nav-button, nav-button-active" onAction="#showDashboard"/>
+            <Button fx:id="btnSales" text="Sales POS" styleClass="nav-button" onAction="#showSales"/>
+            <Button fx:id="btnMedicines" text="Medicines" styleClass="nav-button" onAction="#showMedicines"/>
+            <Button fx:id="btnPurchases" text="Purchases" styleClass="nav-button" onAction="#showPurchases"/>
+            <Button fx:id="btnSuppliers" text="Suppliers" styleClass="nav-button" onAction="#showSuppliers"/>
             <!--
                  آخر زرار في القائمة: التقارير وتصدير CSV.
             -->
-            <Button fx:id="btnReports" text="📈  Reports &amp; CSV" styleClass="nav-button" onAction="#showReports"/>
+            <Button fx:id="btnReports" text="Reports &amp; CSV" styleClass="nav-button" onAction="#showReports"/>
 
             <!--
                  Region فاضي بياخد كل المساحة الفاضية، فبيدفع صندوق الحالة لتحت خالص.

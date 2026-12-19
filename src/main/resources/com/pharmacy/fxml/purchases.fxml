@@ -27,7 +27,7 @@
 
     <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
         <!-- تاب 1: فاتورة توريد جديدة. -->
-        <Tab text="➕ New Purchase Invoice">
+        <Tab text="New Purchase Invoice">
             <VBox spacing="14" style="-fx-padding: 16 0 0 0;">
                 
                 <!-- بيانات رأس الفاتورة: المورد ورقم الفاتورة وتاريخها. -->
@@ -102,7 +102,7 @@
                         <!--
                              زرار إضافة البند للفاتورة.
                         -->
-                        <Button text="➕ Add Item" styleClass="btn-primary" onAction="#handleAddItem" GridPane.columnIndex="5" GridPane.rowIndex="1"/>
+                        <Button text="Add Item" styleClass="btn-primary" onAction="#handleAddItem" GridPane.columnIndex="5" GridPane.rowIndex="1"/>
                     </GridPane>
                 </VBox>
 
@@ -113,13 +113,13 @@
                     -->
                     <TableView fx:id="tblNewItems" VBox.vgrow="ALWAYS" prefHeight="220">
                         <columns>
-                            <TableColumn fx:id="colItemName" text="Medicine Name" prefWidth="240"/>
-                            <TableColumn fx:id="colItemBatch" text="Batch No." prefWidth="140"/>
-                            <TableColumn fx:id="colItemExpiry" text="Expiry Date" prefWidth="120"/>
-                            <TableColumn fx:id="colItemQty" text="Quantity" prefWidth="90"/>
-                            <TableColumn fx:id="colItemCost" text="Cost (EGP)" prefWidth="120"/>
-                            <TableColumn fx:id="colItemTotal" text="Total (EGP)" prefWidth="130"/>
-                            <TableColumn fx:id="colItemAction" text="Remove" prefWidth="90"/>
+                            <TableColumn fx:id="colItemName" text="Medicine Name" prefWidth="116"/>
+                            <TableColumn fx:id="colItemBatch" text="Batch No." prefWidth="83"/>
+                            <TableColumn fx:id="colItemExpiry" text="Expiry Date" prefWidth="93"/>
+                            <TableColumn fx:id="colItemQty" text="Quantity" prefWidth="74"/>
+                            <TableColumn fx:id="colItemCost" text="Cost (EGP)" prefWidth="92"/>
+                            <TableColumn fx:id="colItemTotal" text="Total (EGP)" prefWidth="95"/>
+                            <TableColumn fx:id="colItemAction" text="Remove" prefWidth="84"/>
                         </columns>
                     </TableView>
 
@@ -129,11 +129,11 @@
                         <Label text="Invoice Total:" style="-fx-font-weight: bold; -fx-font-size: 16px; -fx-text-fill: #0f172a;"/>
                         <Label fx:id="lblGrandTotal" text="0.00 EGP" style="-fx-font-weight: bold; -fx-font-size: 20px; -fx-text-fill: #0d9488;"/>
                         <Region HBox.hgrow="ALWAYS"/>
-                        <Button text="🗑️ Clear All" styleClass="btn-secondary" onAction="#handleClearInvoice"/>
+                        <Button text="Clear All" styleClass="btn-secondary" onAction="#handleClearInvoice"/>
                         <!--
                              زرار الترحيل والحفظ: بيحفظ الفاتورة ويزوّد المخزون (أهم زرار في الشاشة).
                         -->
-                        <Button text="💾 Save Purchase Invoice &amp; Update Stock" styleClass="btn-success" onAction="#handleSavePurchase"/>
+                        <Button text="Save Purchase Invoice &amp; Update Stock" styleClass="btn-success" onAction="#handleSavePurchase"/>
                     </HBox>
                 </VBox>
 
@@ -141,16 +141,16 @@
         </Tab>
 
         <!-- تاب 2: سجل فواتير التوريد. -->
-        <Tab text="📋 Purchase History">
+        <Tab text="Purchase History">
             <VBox spacing="14" style="-fx-padding: 16 0 0 0;">
                 <HBox spacing="12" styleClass="card" alignment="CENTER_LEFT">
-                    <Label text="🔍 Search Invoices:" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
+                    <Label text="Search Invoices:" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
                     <!--
                          بحث في سجل المشتريات.
                     -->
                     <TextField fx:id="txtSearchHistory" promptText="Search by invoice number or supplier name..." prefWidth="300"/>
                     <Region HBox.hgrow="ALWAYS"/>
-                    <Button text="🔄 Refresh History" styleClass="btn-secondary" onAction="#loadHistory"/>
+                    <Button text="Refresh History" styleClass="btn-secondary" onAction="#loadHistory"/>
                 </HBox>
 
                 <VBox styleClass="card" VBox.vgrow="ALWAYS">
@@ -159,13 +159,13 @@
                     -->
                     <TableView fx:id="tblHistory" VBox.vgrow="ALWAYS">
                         <columns>
-                            <TableColumn fx:id="colHistId" text="ID" prefWidth="85"/>
-                            <TableColumn fx:id="colHistInvoice" text="Invoice No." prefWidth="150"/>
-                            <TableColumn fx:id="colHistSupplier" text="Supplier / Company" prefWidth="250"/>
-                            <TableColumn fx:id="colHistDate" text="Date" prefWidth="130"/>
-                            <TableColumn fx:id="colHistTotal" text="Total (EGP)" prefWidth="150"/>
-                            <TableColumn fx:id="colHistItems" text="Items" prefWidth="100"/>
-                            <TableColumn fx:id="colHistActions" text="Item Details" prefWidth="120"/>
+                            <TableColumn fx:id="colHistId" text="ID" prefWidth="39"/>
+                            <TableColumn fx:id="colHistInvoice" text="Invoice No." prefWidth="114"/>
+                            <TableColumn fx:id="colHistSupplier" text="Supplier / Company" prefWidth="147"/>
+                            <TableColumn fx:id="colHistDate" text="Date" prefWidth="99"/>
+                            <TableColumn fx:id="colHistTotal" text="Total (EGP)" prefWidth="95"/>
+                            <TableColumn fx:id="colHistItems" text="Items" prefWidth="58"/>
+                            <TableColumn fx:id="colHistActions" text="Item Details" prefWidth="95"/>
                         </columns>
                     </TableView>
                 </VBox>

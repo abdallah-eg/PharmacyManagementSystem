@@ -256,7 +256,7 @@
 }
 
 .table-view .table-cell {
-    -fx-padding: 0 14px;
+    -fx-padding: 0 10px;
     -fx-alignment: CENTER_LEFT;
     -fx-font-size: 13.5px;
     -fx-text-fill: #1e293b;

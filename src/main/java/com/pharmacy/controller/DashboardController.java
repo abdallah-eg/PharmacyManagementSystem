@@ -7,17 +7,21 @@
 
 package com.pharmacy.controller;
 
+import java.util.Locale;
+
 import com.pharmacy.dao.ReportDAO;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.chart.BarChart;
+import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.util.StringConverter;
 
 import java.math.BigDecimal;
 import java.sql.SQLException;
@@ -53,6 +57,20 @@ public class DashboardController {
     @FXML
     // أول ما الشاشة تتحمّل: تجهيز الجدولين وبعدين تحميل الأرقام.
     public void initialize() {
+        // محور الأرقام في الرسم البياني: أرقام إنجليزية دايمًا، مهما كانت لغة النظام.
+        NumberAxis yAxis = (NumberAxis) salesBarChart.getYAxis();
+        yAxis.setTickLabelFormatter(new StringConverter<Number>() {
+            @Override
+            public String toString(Number value) {
+                return value == null ? "" : String.format(Locale.US, "%.1f", value.doubleValue());
+            }
+
+            @Override
+            public Number fromString(String text) {
+                return null;
+            }
+        });
+
         setupLowStockTable();
         setupExpiryTable();
         refreshDashboard();
@@ -124,10 +142,10 @@ public class DashboardController {
         try {
             // 1) الأرقام الأربعة: عدد الأدوية، إجمالي الرصيد الصالح للبيع، مبيعات النهاردة، وعدد النواقص.
             ReportDAO.DashboardKPIs kpis = reportDAO.getDashboardKPIs();
-            lblTotalMedicines.setText(String.format("%,d", kpis.totalMedicines()));
-            lblTotalStock.setText(String.format("%,d", kpis.totalSellableStock()));
-            lblTodaySales.setText(String.format("%,.2f EGP", kpis.todaySalesEgp()));
-            lblLowStockCount.setText(String.format("%,d", kpis.lowStockCount()));
+            lblTotalMedicines.setText(String.format(Locale.US, "%,d", kpis.totalMedicines()));
+            lblTotalStock.setText(String.format(Locale.US, "%,d", kpis.totalSellableStock()));
+            lblTodaySales.setText(String.format(Locale.US, "%,.2f EGP", kpis.todaySalesEgp()));
+            lblLowStockCount.setText(String.format(Locale.US, "%,d", kpis.lowStockCount()));
 
             // 2) الرسم البياني: مبيعات آخر 7 أيام.
             salesBarChart.getData().clear();

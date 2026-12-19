@@ -25,12 +25,12 @@
         <!--
              زرار إضافة دواء جديد.
         -->
-        <Button text="➕ New Medicine" styleClass="btn-primary" onAction="#handleNewMedicine"/>
+        <Button text="New Medicine" styleClass="btn-primary" onAction="#handleNewMedicine"/>
     </HBox>
 
     <!-- شريط الفلاتر والبحث. -->
     <HBox spacing="12" styleClass="card" alignment="CENTER_LEFT">
-        <Label text="🔍 Search:" minWidth="-Infinity" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
+        <Label text="Search:" minWidth="-Infinity" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
         <!--
              حقل البحث بالاسم أو الباركود — بيعيد التحميل مع كل حرف.
         -->
@@ -58,15 +58,15 @@
         -->
         <TableView fx:id="tblMedicines" VBox.vgrow="ALWAYS">
             <columns>
-                <TableColumn fx:id="colId" text="ID" prefWidth="55"/>
-                <TableColumn fx:id="colName" text="Medicine Name" prefWidth="240"/>
-                <TableColumn fx:id="colCategory" text="Category" prefWidth="130"/>
-                <TableColumn fx:id="colBarcode" text="Barcode" prefWidth="140"/>
-                <TableColumn fx:id="colPrice" text="Price (EGP)" prefWidth="110"/>
-                <TableColumn fx:id="colStock" text="Stock" prefWidth="100"/>
-                <TableColumn fx:id="colReorder" text="Reorder" prefWidth="85"/>
-                <TableColumn fx:id="colStatus" text="Status" prefWidth="85"/>
-                <TableColumn fx:id="colActions" text="Actions" prefWidth="160"/>
+                <TableColumn fx:id="colId" text="ID" prefWidth="39"/>
+                <TableColumn fx:id="colName" text="Medicine Name" prefWidth="142"/>
+                <TableColumn fx:id="colCategory" text="Category" prefWidth="96"/>
+                <TableColumn fx:id="colBarcode" text="Barcode" prefWidth="120"/>
+                <TableColumn fx:id="colPrice" text="Price (EGP)" prefWidth="100"/>
+                <TableColumn fx:id="colStock" text="Stock" prefWidth="62"/>
+                <TableColumn fx:id="colReorder" text="Reorder" prefWidth="76"/>
+                <TableColumn fx:id="colStatus" text="Status" prefWidth="76"/>
+                <TableColumn fx:id="colActions" text="Actions" prefWidth="132"/>
             </columns>
         </TableView>
     </VBox>

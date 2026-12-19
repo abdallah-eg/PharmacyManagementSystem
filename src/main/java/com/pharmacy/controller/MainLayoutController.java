@@ -10,13 +10,22 @@ package com.pharmacy.controller;
 
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.util.Callback;
 import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.control.Button;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TitledPane;
 import javafx.scene.layout.StackPane;
 
 import java.io.IOException;
 import java.net.URL;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class MainLayoutController {
@@ -111,6 +120,9 @@ public class MainLayoutController {
 
             FXMLLoader loader = new FXMLLoader(resource);
             Node view = loader.load();
+            // كل جدول في الشاشة بيتظبط على سياسة العرض المقيّد عشان يتمدد/يتقلص جوه عرض الكارت
+            // من غير شريط تمرير أفقي ولا عمود مقصوص.
+            applyTableFit(view);
 
             if (cache) {
                 viewCache.put(fxmlName, view);
@@ -120,6 +132,96 @@ public class MainLayoutController {
 
         } catch (IOException e) {
             e.printStackTrace();
+        }
+    }
+
+    // بيلف على شجرة عناصر الشاشة وبيحط سياسة العرض المقيّد على كل TableView،
+    // فتتلغى الحاجة للتمرير الأفقي وتتقسم الأعمدة على المساحة المتاحة كلها.
+    // سياسة عرض مقيّدة بنكتبها بنفسنا: بتوزّع عرض الجدول على الأعمدة بالنسبة والتناسب
+    // مع عرض كل عمود المطلوب (prefWidth)، فمفيش شريط تمرير أفقي ولا عمود بيتقص.
+    // (سياسة JavaFX الجاهزة CONSTRAINED_RESIZE_POLICY بتساوي بين كل الأعمدة، وده بيقص العناوين.)
+    private static boolean fittingTables = false;
+
+    private static final Callback<TableView.ResizeFeatures, Boolean> FIT_TO_WIDTH = features -> {
+        TableView<?> table = features.getTable();
+        List<? extends TableColumn<?, ?>> columns = table.getVisibleLeafColumns();
+        if (fittingTables || columns.isEmpty()) {
+            return false;
+        }
+        // بنسيب هامش صغير (4px) عشان ما يظهرش شريط تمرير أفقي بسبب فرق تقريب واحد بكسل.
+        double available = table.getWidth() - 4;
+        if (available <= 0) {
+            return false;
+        }
+        double totalPref = 0;
+        for (TableColumn<?, ?> column : columns) {
+            totalPref += baseWidth(column);
+        }
+        if (totalPref <= 0) {
+            return false;
+        }
+        double factor = available / totalPref;
+        fittingTables = true;
+        try {
+            double used = 0;
+            for (int i = 0; i < columns.size(); i++) {
+                TableColumn<?, ?> column = columns.get(i);
+                double target;
+                if (i == columns.size() - 1) {
+                    // العمود الأخير بياخد الباقي بالظبط، فمجموع العرض بيساوي المساحة المتاحة.
+                    target = available - used;
+                } else {
+                    target = Math.floor(baseWidth(column) * factor);
+                }
+                target = Math.max(target, column.getMinWidth());
+                used += target;
+                column.setPrefWidth(target);
+            }
+        } finally {
+            fittingTables = false;
+        }
+        return true;
+    };
+
+    // العرض الأصلي للعمود زي ما هو مكتوب في ملف الـ FXML.
+    private static double baseWidth(TableColumn<?, ?> column) {
+        Object base = column.getUserData();
+        return base instanceof Double ? (Double) base : column.getPrefWidth();
+    }
+
+    private static void applyTableFit(Node root) {
+        if (root == null) {
+            return;
+        }
+        if (root instanceof TableView<?> table) {
+            // بنحفظ عرض كل عمود الأصلي في userData، والسياسة بتشتغل منه كل مرة،
+            // فالنتائج ثابتة ومش بتتراكم مع كل إعادة رسم.
+            for (TableColumn<?, ?> column : table.getColumns()) {
+                column.setUserData(column.getPrefWidth());
+            }
+            table.setColumnResizePolicy(FIT_TO_WIDTH);
+            return;
+        }
+        // الحاويات اللي بتحتفظ بمحتواها برة قائمة الأولاد العادية (ScrollPane و TabPane)
+        // لازم نتخطاها بندخل على المحتوى نفسه.
+        if (root instanceof ScrollPane scrollPane) {
+            applyTableFit(scrollPane.getContent());
+            return;
+        }
+        if (root instanceof TabPane tabPane) {
+            for (Tab tab : tabPane.getTabs()) {
+                applyTableFit(tab.getContent());
+            }
+            return;
+        }
+        if (root instanceof TitledPane titledPane) {
+            applyTableFit(titledPane.getContent());
+            return;
+        }
+        if (root instanceof Parent parent) {
+            for (Node child : parent.getChildrenUnmodifiable()) {
+                applyTableFit(child);
+            }
         }
     }
 }

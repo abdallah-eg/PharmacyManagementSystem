@@ -9,6 +9,8 @@
 
 package com.pharmacy.controller;
 
+import java.util.Locale;
+
 import com.pharmacy.dao.MedicineDAO;
 import com.pharmacy.model.CartItem;
 import com.pharmacy.model.Medicine;
@@ -89,7 +91,7 @@ public class SalesController {
     // أول تحميل للشاشة: التاريخ، الكمية الافتراضية 1، طرق الدفع، الجداول،
     // وبعدها تحميل الأدوية المتاحة وسجل الفواتير.
     public void initialize() {
-        lblClock.setText(LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, yyyy-MM-dd")));
+        lblClock.setText(LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, yyyy-MM-dd", Locale.US)));
 
         spnQuantity.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 500, 1));
         spnQuantity.setEditable(true);
@@ -118,7 +120,7 @@ public class SalesController {
             @Override
             protected void updateItem(BigDecimal val, boolean empty) {
                 super.updateItem(val, empty);
-                setText((empty || val == null) ? null : String.format("%.2f EGP", val));
+                setText((empty || val == null) ? null : String.format(Locale.US, "%.2f EGP", val));
             }
         });
 
@@ -126,12 +128,12 @@ public class SalesController {
             @Override
             protected void updateItem(BigDecimal val, boolean empty) {
                 super.updateItem(val, empty);
-                setText((empty || val == null) ? null : String.format("%.2f EGP", val));
+                setText((empty || val == null) ? null : String.format(Locale.US, "%.2f EGP", val));
             }
         });
 
         colCartAction.setCellFactory(col -> new TableCell<>() {
-            private final Button btnRemove = new Button("🗑️");
+            private final Button btnRemove = new Button("Remove");
             {
                 btnRemove.setStyle("-fx-font-size: 11px; -fx-text-fill: #dc2626;");
                 btnRemove.setOnAction(e -> {
@@ -162,7 +164,7 @@ public class SalesController {
             @Override
             protected void updateItem(BigDecimal val, boolean empty) {
                 super.updateItem(val, empty);
-                setText((empty || val == null) ? null : String.format("%.2f EGP", val));
+                setText((empty || val == null) ? null : String.format(Locale.US, "%.2f EGP", val));
             }
         });
 
@@ -304,7 +306,7 @@ public class SalesController {
             subtotal = subtotal.add(item.getSubtotalEgp());
         }
         currentSubtotal = subtotal;
-        lblSubtotal.setText(String.format("%.2f EGP", currentSubtotal));
+        lblSubtotal.setText(String.format(Locale.US, "%.2f EGP", currentSubtotal));
 
         BigDecimal discountPct = BigDecimal.ZERO;
         try {
@@ -319,10 +321,10 @@ public class SalesController {
 
         BigDecimal discountAmt = currentSubtotal.multiply(discountPct)
                 .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
-        lblDiscountAmount.setText(String.format("%.2f EGP", discountAmt));
+        lblDiscountAmount.setText(String.format(Locale.US, "%.2f EGP", discountAmt));
 
         currentNetTotal = currentSubtotal.subtract(discountAmt).setScale(2, RoundingMode.HALF_UP);
-        lblNetTotal.setText(String.format("%.2f EGP", currentNetTotal));
+        lblNetTotal.setText(String.format(Locale.US, "%.2f EGP", currentNetTotal));
 
         calculateChange();
     }
@@ -339,7 +341,7 @@ public class SalesController {
 
         if (paid.compareTo(currentNetTotal) >= 0 && currentNetTotal.compareTo(BigDecimal.ZERO) > 0) {
             BigDecimal change = paid.subtract(currentNetTotal);
-            lblChangeDue.setText(String.format("%.2f EGP", change));
+            lblChangeDue.setText(String.format(Locale.US, "%.2f EGP", change));
         } else {
             lblChangeDue.setText("0.00 EGP");
         }
@@ -383,14 +385,14 @@ public class SalesController {
                 }
             }
             if (paid.compareTo(currentNetTotal) < 0) {
-                showError("Paid amount (" + String.format("%.2f", paid) + " EGP) is less than the invoice total (" + String.format("%.2f", currentNetTotal) + " EGP)!");
+                showError("Paid amount (" + String.format(Locale.US, "%.2f", paid) + " EGP) is less than the invoice total (" + String.format(Locale.US, "%.2f", currentNetTotal) + " EGP)!");
                 return;
             }
         }
 
         try {
             Sale sale = new Sale();
-            sale.setSaleDate(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+            sale.setSaleDate(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss", Locale.US)));
             sale.setPaymentMethod(paymentMethod);
             sale.setTotalAmountEgp(currentNetTotal);
 
@@ -402,7 +404,7 @@ public class SalesController {
             Alert receipt = new Alert(Alert.AlertType.INFORMATION);
             receipt.setTitle("Sale Completed");
             receipt.setHeaderText("Sale invoice #" + sale.getSaleId() + " (FEFO auto-allocation)");
-            receipt.setContentText(String.format("""
+            receipt.setContentText(String.format(Locale.US, """
                 Date: %s
                 Payment method: %s
                 Subtotal: %.2f EGP
@@ -458,7 +460,7 @@ public class SalesController {
         Dialog<Void> dialog = new Dialog<>();
         dialog.setTitle("Sale Invoice Items - Sale #" + sale.getSaleId());
         dialog.setHeaderText("Sale date: " + sale.getSaleDate() + " | Payment: " + sale.getPaymentMethod() 
-            + " | Total: " + String.format("%.2f EGP", sale.getTotalAmountEgp()));
+            + " | Total: " + String.format(Locale.US, "%.2f EGP", sale.getTotalAmountEgp()));
         dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
 
         TableView<SaleItem> table = new TableView<>();
@@ -475,11 +477,11 @@ public class SalesController {
         colQty.setPrefWidth(110);
 
         TableColumn<SaleItem, String> colPrice = new TableColumn<>("Unit Price");
-        colPrice.setCellValueFactory(d -> new SimpleStringProperty(String.format("%.2f EGP", d.getValue().getUnitPriceEgp())));
+        colPrice.setCellValueFactory(d -> new SimpleStringProperty(String.format(Locale.US, "%.2f EGP", d.getValue().getUnitPriceEgp())));
         colPrice.setPrefWidth(110);
 
         TableColumn<SaleItem, String> colLine = new TableColumn<>("Line Total");
-        colLine.setCellValueFactory(d -> new SimpleStringProperty(String.format("%.2f EGP", d.getValue().getLineTotalEgp())));
+        colLine.setCellValueFactory(d -> new SimpleStringProperty(String.format(Locale.US, "%.2f EGP", d.getValue().getLineTotalEgp())));
         colLine.setPrefWidth(120);
 
         table.getColumns().addAll(colMed, colBatch, colQty, colPrice, colLine);

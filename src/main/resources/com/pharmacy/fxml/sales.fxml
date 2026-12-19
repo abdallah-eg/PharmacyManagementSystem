@@ -28,7 +28,7 @@
 
     <TabPane fx:id="salesTabPane" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
         <!-- تاب 1: نقطة البيع (الكاشير). -->
-        <Tab text="🛒 Point of Sale">
+        <Tab text="Point of Sale">
             <HBox spacing="16" style="-fx-padding: 14 0 0 0;" VBox.vgrow="ALWAYS">
 
                 <!-- العمود الشمال: البحث والسلة. -->
@@ -36,7 +36,7 @@
 
                     <!-- شريط البحث السريع والإضافة. -->
                     <HBox spacing="10" styleClass="card" alignment="CENTER_LEFT">
-                        <Label text="🔍 Barcode" minWidth="-Infinity" style="-fx-font-weight: bold; -fx-text-fill: #334155;"/>
+                        <Label text="Barcode" minWidth="-Infinity" style="-fx-font-weight: bold; -fx-text-fill: #334155;"/>
                         <!--
                              حقل الباركود: Enter فيه بينادي البحث ويضيف الدواء للسلة على طول (سرعة الكاشير).
                         -->
@@ -49,28 +49,28 @@
                         <!--
                              زرار "إضافة للسلة": بيشتغل بالباركود أو بالاختيار من القائمة.
                         -->
-                        <Button text="➕ Add" minWidth="-Infinity" styleClass="btn-primary" onAction="#handleAddToCart"/>
+                        <Button text="Add" minWidth="-Infinity" styleClass="btn-primary" onAction="#handleAddToCart"/>
 
                         <Region HBox.hgrow="ALWAYS"/>
                         <Label fx:id="lblAvailableStockPrompt" text="" style="-fx-font-weight: bold; -fx-text-fill: #0284c7;"/>
                     </HBox>
 
                     <HBox spacing="10" styleClass="card" alignment="CENTER_LEFT">
-                        <Label text="Or pick:" style="-fx-font-weight: bold; -fx-text-fill: #64748b;"/>
+                        <Label text="Or:" style="-fx-font-weight: bold; -fx-text-fill: #64748b;"/>
                         <!--
                              القائمة المنسدلة: بتعرض الدواء وسعره (بسبب toString في كلاس Medicine).
                         -->
                         <ComboBox fx:id="cmbQuickMedicine" promptText="Select a medicine..." prefWidth="300"/>
                         <Button text="Pick" styleClass="btn-secondary" onAction="#handleQuickSelect"/>
                         <Region HBox.hgrow="ALWAYS"/>
-                        <Button text="🔄 Refresh" styleClass="btn-secondary" onAction="#loadSellableMedicines"/>
+                        <Button text="Refresh" styleClass="btn-secondary" onAction="#loadSellableMedicines"/>
                     </HBox>
 
                     <VBox styleClass="card" VBox.vgrow="ALWAYS" spacing="8">
                         <HBox alignment="CENTER_LEFT">
-                            <Label text="🛒 Current Cart:" styleClass="card-title"/>
+                            <Label text="Current Cart:" styleClass="card-title"/>
                             <Region HBox.hgrow="ALWAYS"/>
-                            <Button text="🗑️ Clear Cart" styleClass="btn-secondary" onAction="#handleClearCart"/>
+                            <Button text="Clear Cart" styleClass="btn-secondary" onAction="#handleClearCart"/>
                         </HBox>
 
                         <!--
@@ -78,11 +78,11 @@
                         -->
                         <TableView fx:id="tblCart" VBox.vgrow="ALWAYS">
                             <columns>
-                                <TableColumn fx:id="colCartName" text="Medicine Name" prefWidth="250"/>
-                                <TableColumn fx:id="colCartPrice" text="Price (EGP)" prefWidth="130"/>
-                                <TableColumn fx:id="colCartQty" text="Quantity" prefWidth="110"/>
-                                <TableColumn fx:id="colCartTotal" text="Total (EGP)" prefWidth="140"/>
-                                <TableColumn fx:id="colCartAction" text="Remove" prefWidth="85"/>
+                                <TableColumn fx:id="colCartName" text="Medicine Name" prefWidth="116"/>
+                                <TableColumn fx:id="colCartPrice" text="Price (EGP)" prefWidth="95"/>
+                                <TableColumn fx:id="colCartQty" text="Quantity" prefWidth="74"/>
+                                <TableColumn fx:id="colCartTotal" text="Total (EGP)" prefWidth="95"/>
+                                <TableColumn fx:id="colCartAction" text="Remove" prefWidth="74"/>
                             </columns>
                         </TableView>
                     </VBox>
@@ -153,23 +153,23 @@
                     <!--
                          زرار إتمام البيع: بينادي الدالة اللي بتتحقق وبتنفذ البيع بـ FEFO.
                     -->
-                    <Button text="✅ Complete Sale" prefHeight="48" maxWidth="Infinity"
+                    <Button text="Complete Sale" prefHeight="48" maxWidth="Infinity"
                             styleClass="btn-success" style="-fx-font-size: 14px;" onAction="#handleCompleteSale"/>
                 </VBox>
 
             </HBox>
         </Tab>
 
-        <Tab text="📋 Sales History">
+        <Tab text="Sales History">
             <VBox spacing="14" style="-fx-padding: 14 0 0 0;">
                 <HBox spacing="12" styleClass="card" alignment="CENTER_LEFT">
-                    <Label text="🔍 Search Invoices:" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
+                    <Label text="Search Invoices:" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
                     <!--
                          تاب السجل: بحث فوري برقم الفاتورة أو التاريخ.
                     -->
                     <TextField fx:id="txtSearchSalesHistory" promptText="Search by invoice number or date..." prefWidth="280"/>
                     <Region HBox.hgrow="ALWAYS"/>
-                    <Button text="🔄 Refresh History" styleClass="btn-secondary" onAction="#loadSalesHistory"/>
+                    <Button text="Refresh History" styleClass="btn-secondary" onAction="#loadSalesHistory"/>
                 </HBox>
 
                 <VBox styleClass="card" VBox.vgrow="ALWAYS">
@@ -178,11 +178,11 @@
                     -->
                     <TableView fx:id="tblSalesHistory" VBox.vgrow="ALWAYS">
                         <columns>
-                            <TableColumn fx:id="colHistSaleId" text="ID" prefWidth="90"/>
-                            <TableColumn fx:id="colHistSaleDate" text="Date &amp; Time" prefWidth="180"/>
-                            <TableColumn fx:id="colHistSaleMethod" text="Payment" prefWidth="130"/>
-                            <TableColumn fx:id="colHistSaleTotal" text="Total (EGP)" prefWidth="160"/>
-                            <TableColumn fx:id="colHistSaleActions" text="Items" prefWidth="180"/>
+                            <TableColumn fx:id="colHistSaleId" text="ID" prefWidth="39"/>
+                            <TableColumn fx:id="colHistSaleDate" text="Date &amp; Time" prefWidth="98"/>
+                            <TableColumn fx:id="colHistSaleMethod" text="Payment" prefWidth="77"/>
+                            <TableColumn fx:id="colHistSaleTotal" text="Total (EGP)" prefWidth="95"/>
+                            <TableColumn fx:id="colHistSaleActions" text="Items" prefWidth="184"/>
                         </columns>
                     </TableView>
                 </VBox>
