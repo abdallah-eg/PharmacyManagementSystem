@@ -39,7 +39,7 @@ public class App extends Application {
             scene.getStylesheets().add(App.class.getResource("/com/pharmacy/css/style.css").toExternalForm());
             // نفس ملف التصميم.
 
-            primaryStage.setTitle("نظام إدارة الصيدلية المتكامل — PharmaCare Desktop (FEFO Community Edition)");
+            primaryStage.setTitle("PharmaCare Desktop - Integrated Pharmacy Management System (FEFO Community Edition)");
             // نفس عنوان النافذة.
             primaryStage.setMinWidth(1080);
             // نفس أقل عرض.

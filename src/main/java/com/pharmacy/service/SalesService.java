@@ -24,11 +24,11 @@ public class SalesService {
     // لو أي تحقق فشل، بنرمي IllegalArgumentException برسالة عربية للمستخدم.
     public void completeSale(Sale sale, List<CartItem> cart) throws Exception {
         if (cart == null || cart.isEmpty()) {
-            throw new IllegalArgumentException("لا يمكن إتمام البيع بسلة مشتريات فارغة.");
+            throw new IllegalArgumentException("Cannot complete a sale with an empty cart.");
         }
         // طريقة الدفع لازم تكون CASH أو CARD — أي قيمة تانية مرفوضة.
         if (sale.getPaymentMethod() == null || (!sale.getPaymentMethod().equals("CASH") && !sale.getPaymentMethod().equals("CARD"))) {
-            throw new IllegalArgumentException("يجب اختيار طريقة دفع صحيحة (نقداً CASH أو بطاقة CARD).");
+            throw new IllegalArgumentException("A valid payment method must be selected (CASH or CARD).");
         }
 
         if (sale.getSaleDate() == null || sale.getSaleDate().isBlank()) {
@@ -38,12 +38,12 @@ public class SalesService {
         long grossPiasters = 0;
         for (CartItem item : cart) {
             if (item.getQuantity() <= 0) {
-                throw new IllegalArgumentException("كمية الدواء يجب أن تكون أكبر من الصفر: " + item.getMedicineName());
+                throw new IllegalArgumentException("Medicine quantity must be greater than zero: " + item.getMedicineName());
             }
             if (item.getQuantity() > item.getMedicine().getSellableStock()) {
-                throw new IllegalArgumentException("الكمية المطلوبة (" + item.getQuantity() 
-                    + ") تتجاوز الرصيد الصالح للبيع (" + item.getMedicine().getSellableStock() 
-                    + ") لدواء: " + item.getMedicineName());
+                throw new IllegalArgumentException("Requested quantity (" + item.getQuantity() 
+                    + ") exceeds the sellable stock (" + item.getMedicine().getSellableStock() 
+                    + ") for medicine: " + item.getMedicineName());
             }
             // بنحسب إجمالي السلة من بنودها، وبنرفض أي كمية أكبر من الرصيد الصالح للبيع.
             // بعدها لو الإجمالي مش محدد أو أكبر من الحساب، بنصحّحه للإجمالي الحقيقي.

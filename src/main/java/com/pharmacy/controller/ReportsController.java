@@ -119,7 +119,7 @@ public class ReportsController {
             @Override
             protected void updateItem(BigDecimal val, boolean empty) {
                 super.updateItem(val, empty);
-                setText((empty || val == null) ? null : String.format("%.2f ج.م", val));
+                setText((empty || val == null) ? null : String.format("%.2f EGP", val));
             }
         });
     }
@@ -138,7 +138,7 @@ public class ReportsController {
             @Override
             protected void updateItem(BigDecimal val, boolean empty) {
                 super.updateItem(val, empty);
-                setText((empty || val == null) ? null : String.format("%.2f ج.م", val));
+                setText((empty || val == null) ? null : String.format("%.2f EGP", val));
             }
         });
     }
@@ -156,7 +156,7 @@ public class ReportsController {
             @Override
             protected void updateItem(BigDecimal val, boolean empty) {
                 super.updateItem(val, empty);
-                setText((empty || val == null) ? null : String.format("%.2f ج.م", val));
+                setText((empty || val == null) ? null : String.format("%.2f EGP", val));
             }
         });
 
@@ -178,12 +178,12 @@ public class ReportsController {
     // تاب الصلاحيات: قائمة المدى + ربط الأعمدة + بادج الحالة (منتهي/قريب الانتهاء).
     private void setupExpiryTab() {
         cmbExpiryFilter.setItems(FXCollections.observableArrayList(
-            "خلال 90 يوماً (90 Days Ahead)",
-            "خلال 60 يوماً (60 Days Ahead)",
-            "خلال 30 يوماً (30 Days Ahead)",
-            "منتهية الصلاحية فقط (Expired Only)"
+            "Next 90 Days",
+            "Next 60 Days",
+            "Next 30 Days",
+            "Expired Only"
         ));
-        cmbExpiryFilter.setValue("خلال 90 يوماً (90 Days Ahead)");
+        cmbExpiryFilter.setValue("Next 90 Days");
         cmbExpiryFilter.valueProperty().addListener((obs, o, n) -> loadExpiryReport());
 
         colRepExpName.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().medicineName()));
@@ -199,7 +199,7 @@ public class ReportsController {
                 if (empty || status == null) {
                     setGraphic(null);
                 } else {
-                    Label badge = new Label("EXPIRED".equalsIgnoreCase(status) ? "منتهي الصلاحية" : "قريب الانتهاء");
+                    Label badge = new Label("EXPIRED".equalsIgnoreCase(status) ? "Expired" : "Near Expiry");
                     badge.getStyleClass().add("EXPIRED".equalsIgnoreCase(status) ? "badge-expired" : "badge-warning");
                     setGraphic(badge);
                 }
@@ -224,7 +224,7 @@ public class ReportsController {
             }
             lblSalesReportTotal.setText(String.format("%,.2f", total));
         } catch (SQLException e) {
-            showError("فشل تحميل تقرير المبيعات: " + e.getMessage());
+            showError("Failed to load the sales report: " + e.getMessage());
         }
     }
 
@@ -244,7 +244,7 @@ public class ReportsController {
             }
             lblPurchasesReportTotal.setText(String.format("%,.2f", total));
         } catch (SQLException e) {
-            showError("فشل تحميل تقرير المشتريات: " + e.getMessage());
+            showError("Failed to load the purchases report: " + e.getMessage());
         }
     }
 
@@ -257,7 +257,7 @@ public class ReportsController {
             List<Medicine> low = all.stream().filter(m -> m.getSellableStock() <= m.getReorderLevel()).toList();
             tblLowStockReport.setItems(FXCollections.observableArrayList(low));
         } catch (SQLException e) {
-            showError("فشل تحميل تقرير النواقص: " + e.getMessage());
+            showError("Failed to load the low stock report: " + e.getMessage());
         }
     }
 
@@ -281,7 +281,7 @@ public class ReportsController {
             }
             tblExpiryReport.setItems(FXCollections.observableArrayList(list));
         } catch (SQLException e) {
-            showError("فشل تحميل تقرير الصلاحيات: " + e.getMessage());
+            showError("Failed to load the expiry report: " + e.getMessage());
         }
     }
 
@@ -293,7 +293,7 @@ public class ReportsController {
     public void handleExportSalesCSV() {
         List<Sale> items = tblSalesReport.getItems();
         if (items.isEmpty()) {
-            showError("لا توجد بيانات لتصديرها.");
+            showError("There is no data to export.");
             return;
         }
 
@@ -307,9 +307,9 @@ public class ReportsController {
                 writer.printf("%d,\"%s\",\"%s\",%.2f%n",
                     s.getSaleId(), s.getSaleDate(), s.getPaymentMethod(), s.getTotalAmountEgp());
             }
-            showSuccess("تم تصدير تقرير المبيعات بنجاح إلى:\n" + file.getAbsolutePath());
+            showSuccess("Sales report exported successfully to:\n" + file.getAbsolutePath());
         } catch (Exception e) {
-            showError("فشل تصدير CSV: " + e.getMessage());
+            showError("CSV export failed: " + e.getMessage());
         }
     }
 
@@ -318,7 +318,7 @@ public class ReportsController {
     public void handleExportPurchasesCSV() {
         List<Purchase> items = tblPurchasesReport.getItems();
         if (items.isEmpty()) {
-            showError("لا توجد بيانات لتصديرها.");
+            showError("There is no data to export.");
             return;
         }
 
@@ -336,9 +336,9 @@ public class ReportsController {
                     p.getPurchaseDate(),
                     p.getTotalAmountEgp());
             }
-            showSuccess("تم تصدير تقرير المشتريات بنجاح إلى:\n" + file.getAbsolutePath());
+            showSuccess("Purchases report exported successfully to:\n" + file.getAbsolutePath());
         } catch (Exception e) {
-            showError("فشل تصدير CSV: " + e.getMessage());
+            showError("CSV export failed: " + e.getMessage());
         }
     }
 
@@ -347,7 +347,7 @@ public class ReportsController {
     public void handleExportLowStockCSV() {
         List<Medicine> items = tblLowStockReport.getItems();
         if (items.isEmpty()) {
-            showError("لا توجد بيانات لتصديرها.");
+            showError("There is no data to export.");
             return;
         }
 
@@ -362,9 +362,9 @@ public class ReportsController {
                     m.getMedicineId(), m.getMedicineName(), m.getCategory(),
                     m.getSellableStock(), m.getReorderLevel(), m.getSalePriceEgp());
             }
-            showSuccess("تم تصدير تقرير النواقص بنجاح إلى:\n" + file.getAbsolutePath());
+            showSuccess("Low stock report exported successfully to:\n" + file.getAbsolutePath());
         } catch (Exception e) {
-            showError("فشل تصدير CSV: " + e.getMessage());
+            showError("CSV export failed: " + e.getMessage());
         }
     }
 
@@ -373,7 +373,7 @@ public class ReportsController {
     public void handleExportExpiryCSV() {
         List<ReportDAO.BatchAlert> items = tblExpiryReport.getItems();
         if (items.isEmpty()) {
-            showError("لا توجد بيانات لتصديرها.");
+            showError("There is no data to export.");
             return;
         }
 
@@ -387,16 +387,16 @@ public class ReportsController {
                 writer.printf("\"%s\",\"%s\",\"%s\",%d,\"%s\"%n",
                     b.medicineName(), b.batchNumber(), b.expiryDate(), b.remainingQuantity(), b.status());
             }
-            showSuccess("تم تصدير تقرير الصلاحيات بنجاح إلى:\n" + file.getAbsolutePath());
+            showSuccess("Expiry report exported successfully to:\n" + file.getAbsolutePath());
         } catch (Exception e) {
-            showError("فشل تصدير CSV: " + e.getMessage());
+            showError("CSV export failed: " + e.getMessage());
         }
     }
 
     // نافذة حفظ الملف: اسم افتراضي وفلتر على *.csv، وبترجع null لو المستخدم قفل النافذة.
     private File chooseSaveFile(String defaultName) {
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("حفظ التقرير كملف CSV");
+        chooser.setTitle("Save report as CSV");
         chooser.setInitialFileName(defaultName);
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("CSV Files (*.csv)", "*.csv"));
         return chooser.showSaveDialog(tblSalesReport.getScene().getWindow());
@@ -404,7 +404,7 @@ public class ReportsController {
 
     private void showError(String msg) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setTitle("خطأ");
+        alert.setTitle("Error");
         alert.setHeaderText(null);
         alert.setContentText(msg);
         alert.showAndWait();
@@ -412,7 +412,7 @@ public class ReportsController {
 
     private void showSuccess(String msg) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("تم التصدير");
+        alert.setTitle("Export Complete");
         alert.setHeaderText(null);
         alert.setContentText(msg);
         alert.showAndWait();

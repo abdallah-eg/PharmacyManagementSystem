@@ -19,50 +19,50 @@
         <!-- عنوان الشاشة وزرار التحديث السريع. -->
         <HBox alignment="CENTER_LEFT" spacing="16">
             <VBox>
-                <Label text="لوحة التحكم الرئيسية (Dashboard)" styleClass="page-header"/>
-                <Label text="نظرة عامة فورية على مبيعات اليوم، النواقص، وتواريخ الصلاحية الحية" styleClass="page-subtitle"/>
+                <Label text="Dashboard" styleClass="page-header"/>
+                <Label text="Live overview of today's sales, low stock and expiry dates" styleClass="page-subtitle"/>
             </VBox>
             <Region HBox.hgrow="ALWAYS"/>
             <!--
                  زرار التحديث: بيعيد كل الأرقام من الداتا بيز — مفيد لو حد سجّل بيع من شاشة تانية.
             -->
-            <Button text="🔄 تحديث البيانات" styleClass="btn-secondary" onAction="#refreshDashboard"/>
+            <Button text="🔄 Refresh Data" styleClass="btn-secondary" onAction="#refreshDashboard"/>
         </HBox>
 
         <!-- كروت الأرقام الأربعة (KPIs). -->
         <HBox spacing="14">
             <VBox styleClass="kpi-card, kpi-highlight-teal" HBox.hgrow="ALWAYS">
-                <Label text="إجمالي أصناف الأدوية النشطة" styleClass="kpi-title"/>
+                <Label text="Total Active Medicines" styleClass="kpi-title"/>
                 <!--
                      كارت 1: إجمالي أصناف الأدوية النشطة. الأرقام بتيجي فاضية (0) وبتتملا من الكود.
                 -->
                 <Label fx:id="lblTotalMedicines" text="0" styleClass="kpi-value"/>
             </VBox>
             <VBox styleClass="kpi-card, kpi-highlight-blue" HBox.hgrow="ALWAYS">
-                <Label text="إجمالي الرصيد الصالح للبيع (علبة)" styleClass="kpi-title"/>
+                <Label text="Total Sellable Stock (Boxes)" styleClass="kpi-title"/>
                 <Label fx:id="lblTotalStock" text="0" styleClass="kpi-value"/>
             </VBox>
             <VBox styleClass="kpi-card, kpi-highlight-teal" HBox.hgrow="ALWAYS">
-                <Label text="مبيعات اليوم المحصلة (ج.م)" styleClass="kpi-title"/>
+                <Label text="Today's Collected Sales (EGP)" styleClass="kpi-title"/>
                 <Label fx:id="lblTodaySales" text="0.00" styleClass="kpi-value"/>
             </VBox>
             <VBox styleClass="kpi-card, kpi-highlight-amber" HBox.hgrow="ALWAYS">
-                <Label text="أدوية وصلت لحد إعادة الطلب" styleClass="kpi-title"/>
+                <Label text="Medicines at Reorder Level" styleClass="kpi-title"/>
                 <Label fx:id="lblLowStockCount" text="0" styleClass="kpi-value"/>
             </VBox>
         </HBox>
 
         <VBox styleClass="card" prefHeight="260">
-            <Label text="📈 حركة المبيعات اليومية لآخر 7 أيام (EGP)" styleClass="card-title"/>
+            <Label text="📈 Daily Sales - Last 7 Days (EGP)" styleClass="card-title"/>
             <!--
                  الرسم البياني: محورين (CategoryAxis للتاريخ وNumberAxis للفلوس) وبياناته من الكود.
             -->
             <BarChart fx:id="salesBarChart" legendVisible="false" prefHeight="200">
                 <xAxis>
-                    <CategoryAxis label="التاريخ (Date)"/>
+                    <CategoryAxis label="Date"/>
                 </xAxis>
                 <yAxis>
-                    <NumberAxis label="الإجمالي (ج.م)"/>
+                    <NumberAxis label="Total (EGP)"/>
                 </yAxis>
             </BarChart>
         </VBox>
@@ -70,31 +70,31 @@
         <!-- جدولين جنب بعض: النواقص ورادار الصلاحية. -->
         <HBox spacing="16">
             <VBox styleClass="card" HBox.hgrow="ALWAYS" prefWidth="450">
-                <Label text="⚠️ تنبيهات النواقص (Low Stock Alert)" styleClass="card-title"/>
+                <Label text="⚠️ Low Stock Alerts" styleClass="card-title"/>
                 <!--
                      جدول النواقص: 3 أعمدة (اسم الدواء، الرصيد المتاح، حد الطلب).
                 -->
                 <TableView fx:id="tblLowStock" prefHeight="220">
                     <columns>
-                        <TableColumn fx:id="colLowName" text="اسم الدواء" prefWidth="220"/>
-                        <TableColumn fx:id="colLowStock" text="الرصيد المتاح" prefWidth="100"/>
-                        <TableColumn fx:id="colLowLimit" text="حد الطلب" prefWidth="100"/>
+                        <TableColumn fx:id="colLowName" text="Medicine Name" prefWidth="220"/>
+                        <TableColumn fx:id="colLowStock" text="Stock" prefWidth="100"/>
+                        <TableColumn fx:id="colLowLimit" text="Reorder" prefWidth="100"/>
                     </columns>
                 </TableView>
             </VBox>
 
             <VBox styleClass="card" HBox.hgrow="ALWAYS" prefWidth="550">
-                <Label text="⏳ رادار الصلاحية والأدوية المقتربة من الانتهاء (FEFO Radar)" styleClass="card-title"/>
+                <Label text="⏳ Expiry Radar (FEFO)" styleClass="card-title"/>
                 <!--
                      جدول رادار الصلاحية: 5 أعمدة، وآخر عمود (الحالة) بيتعرض كبادج من الكنترولر.
                 -->
                 <TableView fx:id="tblExpiry" prefHeight="220">
                     <columns>
-                        <TableColumn fx:id="colExpName" text="اسم الدواء" prefWidth="180"/>
-                        <TableColumn fx:id="colExpBatch" text="رقم التشغيلة" prefWidth="90"/>
-                        <TableColumn fx:id="colExpDate" text="تاريخ الصلاحية" prefWidth="100"/>
-                        <TableColumn fx:id="colExpRemaining" text="المتبقي" prefWidth="70"/>
-                        <TableColumn fx:id="colExpStatus" text="الحالة" prefWidth="100"/>
+                        <TableColumn fx:id="colExpName" text="Medicine Name" prefWidth="180"/>
+                        <TableColumn fx:id="colExpBatch" text="Batch No." prefWidth="90"/>
+                        <TableColumn fx:id="colExpDate" text="Expiry Date" prefWidth="100"/>
+                        <TableColumn fx:id="colExpRemaining" text="Left" prefWidth="70"/>
+                        <TableColumn fx:id="colExpStatus" text="Status" prefWidth="100"/>
                     </columns>
                 </TableView>
             </VBox>

@@ -93,7 +93,7 @@ public class PurchasesController {
             List<Medicine> medicines = medicineDAO.getMedicines("", "All", "Active");
             cmbMedicine.setItems(FXCollections.observableArrayList(medicines));
         } catch (SQLException e) {
-            showError("فشل تحميل الموردين أو الأدوية: " + e.getMessage());
+            showError("Failed to load suppliers or medicines: " + e.getMessage());
         }
     }
 
@@ -112,7 +112,7 @@ public class PurchasesController {
             @Override
             protected void updateItem(BigDecimal val, boolean empty) {
                 super.updateItem(val, empty);
-                setText((empty || val == null) ? null : String.format("%.2f ج.م", val));
+                setText((empty || val == null) ? null : String.format("%.2f EGP", val));
             }
         });
 
@@ -120,12 +120,12 @@ public class PurchasesController {
             @Override
             protected void updateItem(BigDecimal val, boolean empty) {
                 super.updateItem(val, empty);
-                setText((empty || val == null) ? null : String.format("%.2f ج.م", val));
+                setText((empty || val == null) ? null : String.format("%.2f EGP", val));
             }
         });
 
         colItemAction.setCellFactory(col -> new TableCell<>() {
-            private final Button btnRemove = new Button("🗑️ حذف");
+            private final Button btnRemove = new Button("🗑️ Remove");
             {
                 btnRemove.setStyle("-fx-font-size: 11px; -fx-text-fill: #dc2626;");
                 btnRemove.setOnAction(e -> {
@@ -160,12 +160,12 @@ public class PurchasesController {
             @Override
             protected void updateItem(BigDecimal val, boolean empty) {
                 super.updateItem(val, empty);
-                setText((empty || val == null) ? null : String.format("%.2f ج.م", val));
+                setText((empty || val == null) ? null : String.format("%.2f EGP", val));
             }
         });
 
         colHistActions.setCellFactory(col -> new TableCell<>() {
-            private final Button btnView = new Button("عرض البنود");
+            private final Button btnView = new Button("View Items");
             {
                 btnView.getStyleClass().add("tbl-btn-edit");
                 btnView.setOnAction(e -> {
@@ -190,23 +190,23 @@ public class PurchasesController {
     public void handleAddItem() {
         Medicine selectedMed = cmbMedicine.getValue();
         if (selectedMed == null) {
-            showError("يجب اختيار الدواء أولاً!");
+            showError("Select the medicine first!");
             return;
         }
 
         String batch = txtBatchNumber.getText().trim();
         if (batch.isEmpty()) {
-            showError("رقم التشغيلة (Batch) مطلوب!");
+            showError("Batch number is required!");
             return;
         }
 
         LocalDate exp = dpExpiryDate.getValue();
         if (exp == null) {
-            showError("تاريخ الصلاحية مطلوب!");
+            showError("Expiry date is required!");
             return;
         }
         if (exp.isBefore(LocalDate.now()) || exp.isEqual(LocalDate.now())) {
-            showError("تاريخ الصلاحية يجب أن يكون في المستقبل (غير منتهي الصلاحية)!");
+            showError("Expiry date must be in the future!");
             return;
         }
 
@@ -215,7 +215,7 @@ public class PurchasesController {
             qty = Integer.parseInt(txtQuantity.getText().trim());
             if (qty <= 0) throw new NumberFormatException();
         } catch (NumberFormatException e) {
-            showError("الكمية يجب أن تكون عدداً صحيحاً موجباً أكبر من الصفر!");
+            showError("Quantity must be a whole number greater than zero!");
             return;
         }
 
@@ -224,7 +224,7 @@ public class PurchasesController {
             cost = new BigDecimal(txtCostPrice.getText().trim());
             if (cost.compareTo(BigDecimal.ZERO) < 0) throw new NumberFormatException();
         } catch (NumberFormatException e) {
-            showError("سعر الشراء يجب أن يكون رقماً صحيحاً أو عشرياً موجباً!");
+            showError("Cost price must be a positive number!");
             return;
         }
 
@@ -250,12 +250,12 @@ public class PurchasesController {
 
     // تحديث عدد الأصناف والإجمالي كل ما بند يتضاف أو يتشال.
     private void updateInvoiceTotals() {
-        lblItemsCount.setText("عدد الأصناف: " + newInvoiceItems.size());
+        lblItemsCount.setText("Items: " + newInvoiceItems.size());
         BigDecimal total = BigDecimal.ZERO;
         for (PurchaseItem it : newInvoiceItems) {
             total = total.add(it.getSubtotalEgp());
         }
-        lblGrandTotal.setText(String.format("%.2f ج.م", total));
+        lblGrandTotal.setText(String.format("%.2f EGP", total));
     }
 
     @FXML
@@ -275,18 +275,18 @@ public class PurchasesController {
     public void handleSavePurchase() {
         Supplier supplier = cmbSupplier.getValue();
         if (supplier == null) {
-            showError("يجب اختيار المورد أو شركة التوريد!");
+            showError("Select the supplier first!");
             return;
         }
 
         LocalDate pDate = dpPurchaseDate.getValue();
         if (pDate == null) {
-            showError("تاريخ الفاتورة مطلوب!");
+            showError("Invoice date is required!");
             return;
         }
 
         if (newInvoiceItems.isEmpty()) {
-            showError("لا يمكن حفظ فاتورة توريد فارغة! أضف صنفاً واحداً على الأقل.");
+            showError("Cannot save an empty purchase invoice. Add at least one item.");
             return;
         }
 
@@ -300,16 +300,16 @@ public class PurchasesController {
             purchaseService.processPurchase(purchase);
 
             Alert success = new Alert(Alert.AlertType.INFORMATION);
-            success.setTitle("نجاح التوريد");
-            success.setHeaderText("تم حفظ فاتورة الشراء وتحديث الأرصدة بنجاح!");
-            success.setContentText("رقم العملية المسجلة: " + purchase.getPurchaseId() + "\nتمت إضافة التشغيلات للمخزون وجاهزة للبيع بنظام FEFO.");
+            success.setTitle("Purchase Saved");
+            success.setHeaderText("The purchase invoice was saved and stock was updated.");
+            success.setContentText("Saved purchase ID: " + purchase.getPurchaseId() + "\nThe batches were added to stock and are ready to sell under FEFO.");
             success.showAndWait();
 
             handleClearInvoice();
             loadHistory();
 
         } catch (Exception e) {
-            showError("فشل حفظ فاتورة الشراء: " + e.getMessage());
+            showError("Failed to save the purchase invoice: " + e.getMessage());
         }
     }
 
@@ -329,7 +329,7 @@ public class PurchasesController {
 
             tblHistory.setItems(FXCollections.observableArrayList(filtered));
         } catch (SQLException e) {
-            showError("فشل تحميل سجل المشتريات: " + e.getMessage());
+            showError("Failed to load the purchase history: " + e.getMessage());
         }
     }
 
@@ -337,34 +337,34 @@ public class PurchasesController {
     // ومن هنا تقدر تشرح إزاي الرصيد بينقص مع البيع.
     private void showPurchaseDetailsModal(Purchase purchase) {
         Dialog<Void> dialog = new Dialog<>();
-        dialog.setTitle("تفاصيل بنود الفاتورة رقم #" + purchase.getPurchaseId());
-        dialog.setHeaderText("المورد: " + purchase.getSupplierName() + " | التاريخ: " + purchase.getPurchaseDate() 
-            + " | الإجمالي: " + String.format("%.2f ج.م", purchase.getTotalAmountEgp()));
+        dialog.setTitle("Invoice Items - Purchase #" + purchase.getPurchaseId());
+        dialog.setHeaderText("Supplier: " + purchase.getSupplierName() + " | Date: " + purchase.getPurchaseDate() 
+            + " | Total: " + String.format("%.2f EGP", purchase.getTotalAmountEgp()));
         dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
 
         TableView<PurchaseItem> table = new TableView<>();
-        TableColumn<PurchaseItem, String> colMed = new TableColumn<>("اسم الدواء");
+        TableColumn<PurchaseItem, String> colMed = new TableColumn<>("Medicine Name");
         colMed.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getMedicineName()));
         colMed.setPrefWidth(220);
 
-        TableColumn<PurchaseItem, String> colB = new TableColumn<>("رقم التشغيلة");
+        TableColumn<PurchaseItem, String> colB = new TableColumn<>("Batch No.");
         colB.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getBatchNumber()));
         colB.setPrefWidth(120);
 
-        TableColumn<PurchaseItem, String> colE = new TableColumn<>("تاريخ الصلاحية");
+        TableColumn<PurchaseItem, String> colE = new TableColumn<>("Expiry Date");
         colE.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getExpiryDate()));
         colE.setPrefWidth(110);
 
-        TableColumn<PurchaseItem, Number> colQRec = new TableColumn<>("الكمية الموردة");
+        TableColumn<PurchaseItem, Number> colQRec = new TableColumn<>("Quantity Received");
         colQRec.setCellValueFactory(d -> new SimpleIntegerProperty(d.getValue().getQuantityReceived()));
         colQRec.setPrefWidth(100);
 
-        TableColumn<PurchaseItem, Number> colQRem = new TableColumn<>("المتبقي بالمخزن");
+        TableColumn<PurchaseItem, Number> colQRem = new TableColumn<>("Remaining in Stock");
         colQRem.setCellValueFactory(d -> new SimpleIntegerProperty(d.getValue().getQuantityRemaining()));
         colQRem.setPrefWidth(100);
 
-        TableColumn<PurchaseItem, String> colCost = new TableColumn<>("سعر الشراء");
-        colCost.setCellValueFactory(d -> new SimpleStringProperty(String.format("%.2f ج.م", d.getValue().getUnitCostEgp())));
+        TableColumn<PurchaseItem, String> colCost = new TableColumn<>("Cost Price");
+        colCost.setCellValueFactory(d -> new SimpleStringProperty(String.format("%.2f EGP", d.getValue().getUnitCostEgp())));
         colCost.setPrefWidth(110);
 
         table.getColumns().addAll(colMed, colB, colE, colQRec, colQRem, colCost);
@@ -375,7 +375,7 @@ public class PurchasesController {
             List<PurchaseItem> items = purchaseService.getDetails(purchase.getPurchaseId());
             table.setItems(FXCollections.observableArrayList(items));
         } catch (SQLException e) {
-            showError("فشل تحميل بنود الفاتورة: " + e.getMessage());
+            showError("Failed to load the invoice items: " + e.getMessage());
         }
 
         VBox content = new VBox(10, table);
@@ -385,7 +385,7 @@ public class PurchasesController {
 
     private void showError(String msg) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setTitle("خطأ");
+        alert.setTitle("Error");
         alert.setHeaderText(null);
         alert.setContentText(msg);
         alert.showAndWait();

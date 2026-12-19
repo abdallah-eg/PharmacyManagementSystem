@@ -18,44 +18,44 @@
             <!--
                  عنوان الشاشة — نفس نمط باقي الشاشات.
             -->
-            <Label text="التقارير الشاملة وتصدير البيانات (Reports &amp; CSV Export)" styleClass="page-header"/>
-            <Label text="كشوفات المبيعات، المشتريات، رصيد النواقص، والصلاحيات مع إمكانية التصدير المباشر لملفات Excel/CSV" styleClass="page-subtitle"/>
+            <Label text="Reports &amp; CSV Export" styleClass="page-header"/>
+            <Label text="Sales, purchases, low stock and expiry reports with direct export to Excel/CSV files" styleClass="page-subtitle"/>
         </VBox>
     </HBox>
 
     <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
         <!-- تاب 1: تقرير المبيعات. -->
-        <Tab text="📊 تقرير المبيعات والإيرادات">
+        <Tab text="📊 Sales &amp; Revenue Report">
             <VBox spacing="12" style="-fx-padding: 14 0 0 0;">
                 <HBox spacing="12" styleClass="card" alignment="CENTER_LEFT">
-                    <Label text="من تاريخ:" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
+                    <Label text="From:" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
                     <!--
                          تاب المبيعات: تاريخ البداية والنهاية للفلترة.
                     -->
                     <DatePicker fx:id="dpSalesFrom" prefWidth="140"/>
 
-                    <Label text="إلى تاريخ:" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
+                    <Label text="To:" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
                     <DatePicker fx:id="dpSalesTo" prefWidth="140"/>
 
                     <!--
                          زرار استعراض التقرير: بينادي دالة الفلترة.
                     -->
-                    <Button text="🔍 استعراض التقرير" styleClass="btn-primary" onAction="#handleFilterSalesReport"/>
+                    <Button text="🔍 Show Report" styleClass="btn-primary" onAction="#handleFilterSalesReport"/>
                     <Region HBox.hgrow="ALWAYS"/>
                     <!--
                          زرار التصدير: بيحوّل الجدول اللي على الشاشة لملف CSV.
                     -->
-                    <Button text="📥 تصدير إلى CSV" styleClass="btn-secondary" onAction="#handleExportSalesCSV"/>
+                    <Button text="📥 Export to CSV" styleClass="btn-secondary" onAction="#handleExportSalesCSV"/>
                 </HBox>
 
                 <!-- شريط ملخص المبيعات: عدد الفواتير وإجماليها. -->
                 <HBox spacing="16">
                     <VBox styleClass="kpi-card, kpi-highlight-teal" HBox.hgrow="ALWAYS">
-                        <Label text="عدد فواتير البيع" styleClass="kpi-title"/>
+                        <Label text="Sales Invoices" styleClass="kpi-title"/>
                         <Label fx:id="lblSalesReportCount" text="0" styleClass="kpi-value"/>
                     </VBox>
                     <VBox styleClass="kpi-card, kpi-highlight-blue" HBox.hgrow="ALWAYS">
-                        <Label text="إجمالي الإيرادات المحصلة (ج.م)" styleClass="kpi-title"/>
+                        <Label text="Total Collected Revenue (EGP)" styleClass="kpi-title"/>
                         <Label fx:id="lblSalesReportTotal" text="0.00" styleClass="kpi-value"/>
                     </VBox>
                 </HBox>
@@ -66,10 +66,10 @@
                     -->
                     <TableView fx:id="tblSalesReport" VBox.vgrow="ALWAYS">
                         <columns>
-                            <TableColumn fx:id="colRepSaleId" text="رقم الفاتورة" prefWidth="90"/>
-                            <TableColumn fx:id="colRepSaleDate" text="التاريخ والوقت" prefWidth="240"/>
-                            <TableColumn fx:id="colRepSaleMethod" text="طريقة الدفع" prefWidth="150"/>
-                            <TableColumn fx:id="colRepSaleTotal" text="الصافي المحصل (ج.م)" prefWidth="180"/>
+                            <TableColumn fx:id="colRepSaleId" text="ID" prefWidth="90"/>
+                            <TableColumn fx:id="colRepSaleDate" text="Date &amp; Time" prefWidth="240"/>
+                            <TableColumn fx:id="colRepSaleMethod" text="Payment Method" prefWidth="150"/>
+                            <TableColumn fx:id="colRepSaleTotal" text="Net Collected (EGP)" prefWidth="180"/>
                         </columns>
                     </TableView>
                 </VBox>
@@ -77,30 +77,30 @@
         </Tab>
 
         <!-- تاب 2: تقرير المشتريات. -->
-        <Tab text="📦 تقرير المشتريات والتوريد">
+        <Tab text="📦 Purchases Report">
             <VBox spacing="12" style="-fx-padding: 14 0 0 0;">
                 <HBox spacing="12" styleClass="card" alignment="CENTER_LEFT">
-                    <Label text="من تاريخ:" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
+                    <Label text="From:" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
                     <DatePicker fx:id="dpPurchasesFrom" prefWidth="140"/>
 
-                    <Label text="إلى تاريخ:" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
+                    <Label text="To:" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
                     <DatePicker fx:id="dpPurchasesTo" prefWidth="140"/>
 
                     <!--
                          تاب المشتريات: نفس الأزرار لكن على سجل التوريد.
                     -->
-                    <Button text="🔍 استعراض التقرير" styleClass="btn-primary" onAction="#handleFilterPurchasesReport"/>
+                    <Button text="🔍 Show Report" styleClass="btn-primary" onAction="#handleFilterPurchasesReport"/>
                     <Region HBox.hgrow="ALWAYS"/>
-                    <Button text="📥 تصدير إلى CSV" styleClass="btn-secondary" onAction="#handleExportPurchasesCSV"/>
+                    <Button text="📥 Export to CSV" styleClass="btn-secondary" onAction="#handleExportPurchasesCSV"/>
                 </HBox>
 
                 <HBox spacing="16">
                     <VBox styleClass="kpi-card, kpi-highlight-amber" HBox.hgrow="ALWAYS">
-                        <Label text="عدد شحنات التوريد" styleClass="kpi-title"/>
+                        <Label text="Supply Shipments" styleClass="kpi-title"/>
                         <Label fx:id="lblPurchasesReportCount" text="0" styleClass="kpi-value"/>
                     </VBox>
                     <VBox styleClass="kpi-card, kpi-highlight-teal" HBox.hgrow="ALWAYS">
-                        <Label text="إجمالي المبالغ المصروفة (ج.م)" styleClass="kpi-title"/>
+                        <Label text="Total Amount Spent (EGP)" styleClass="kpi-title"/>
                         <Label fx:id="lblPurchasesReportTotal" text="0.00" styleClass="kpi-value"/>
                     </VBox>
                 </HBox>
@@ -111,11 +111,11 @@
                     -->
                     <TableView fx:id="tblPurchasesReport" VBox.vgrow="ALWAYS">
                         <columns>
-                            <TableColumn fx:id="colRepPurId" text="كود العملية" prefWidth="90"/>
-                            <TableColumn fx:id="colRepPurInvoice" text="رقم الفاتورة" prefWidth="160"/>
-                            <TableColumn fx:id="colRepPurSupplier" text="المورد / الشركة" prefWidth="260"/>
-                            <TableColumn fx:id="colRepPurDate" text="تاريخ الشراء" prefWidth="150"/>
-                            <TableColumn fx:id="colRepPurTotal" text="إجمالي الفاتورة (ج.م)" prefWidth="170"/>
+                            <TableColumn fx:id="colRepPurId" text="ID" prefWidth="90"/>
+                            <TableColumn fx:id="colRepPurInvoice" text="ID" prefWidth="160"/>
+                            <TableColumn fx:id="colRepPurSupplier" text="Supplier / Company" prefWidth="260"/>
+                            <TableColumn fx:id="colRepPurDate" text="Purchase Date" prefWidth="150"/>
+                            <TableColumn fx:id="colRepPurTotal" text="Invoice Total (EGP)" prefWidth="170"/>
                         </columns>
                     </TableView>
                 </VBox>
@@ -123,16 +123,16 @@
         </Tab>
 
         <!-- تاب 3: تقرير النواقص. -->
-        <Tab text="⚠️ تقرير النواقص وحد إعادة الطلب">
+        <Tab text="⚠️ Low Stock &amp; Reorder Report">
             <VBox spacing="12" style="-fx-padding: 14 0 0 0;">
                 <HBox spacing="12" styleClass="card" alignment="CENTER_LEFT">
-                    <Label text="الأدوية التي وصل رصيدها إلى أو أقل من حد الأمان وإعادة الطلب" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
+                    <Label text="Medicines at or below their reorder level" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
                     <Region HBox.hgrow="ALWAYS"/>
-                    <Button text="🔄 تحديث" styleClass="btn-secondary" onAction="#loadLowStockReport"/>
+                    <Button text="🔄 Refresh" styleClass="btn-secondary" onAction="#loadLowStockReport"/>
                     <!--
                          تاب النواقص: تحديث + تصدير.
                     -->
-                    <Button text="📥 تصدير إلى CSV" styleClass="btn-secondary" onAction="#handleExportLowStockCSV"/>
+                    <Button text="📥 Export to CSV" styleClass="btn-secondary" onAction="#handleExportLowStockCSV"/>
                 </HBox>
 
                 <VBox styleClass="card" VBox.vgrow="ALWAYS">
@@ -141,12 +141,12 @@
                     -->
                     <TableView fx:id="tblLowStockReport" VBox.vgrow="ALWAYS">
                         <columns>
-                            <TableColumn fx:id="colRepLowId" text="كود" prefWidth="70"/>
-                            <TableColumn fx:id="colRepLowName" text="اسم الدواء" prefWidth="260"/>
-                            <TableColumn fx:id="colRepLowCategory" text="التصنيف" prefWidth="150"/>
-                            <TableColumn fx:id="colRepLowStock" text="الرصيد المتاح حالياً" prefWidth="140"/>
-                            <TableColumn fx:id="colRepLowLimit" text="حد الطلب" prefWidth="120"/>
-                            <TableColumn fx:id="colRepLowPrice" text="سعر البيع (ج.م)" prefWidth="130"/>
+                            <TableColumn fx:id="colRepLowId" text="Code" prefWidth="70"/>
+                            <TableColumn fx:id="colRepLowName" text="Medicine Name" prefWidth="260"/>
+                            <TableColumn fx:id="colRepLowCategory" text="Category" prefWidth="150"/>
+                            <TableColumn fx:id="colRepLowStock" text="Stock" prefWidth="140"/>
+                            <TableColumn fx:id="colRepLowLimit" text="Reorder Level" prefWidth="120"/>
+                            <TableColumn fx:id="colRepLowPrice" text="Sale Price (EGP)" prefWidth="130"/>
                         </columns>
                     </TableView>
                 </VBox>
@@ -154,17 +154,17 @@
         </Tab>
 
         <!-- تاب 4: تقرير رادار الصلاحيات. -->
-        <Tab text="⏳ تقرير رادار الصلاحيات">
+        <Tab text="⏳ Expiry Radar Report">
             <VBox spacing="12" style="-fx-padding: 14 0 0 0;">
                 <HBox spacing="12" styleClass="card" alignment="CENTER_LEFT">
-                    <Label text="فلترة النطاق الزمني للصلاحية:" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
+                    <Label text="Expiry time range:" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
                     <!--
                          تاب رادار الصلاحيات: اختيار المدى (90/60/30 يوم أو المنتهية فقط).
                     -->
                     <ComboBox fx:id="cmbExpiryFilter" prefWidth="180"/>
                     <Region HBox.hgrow="ALWAYS"/>
-                    <Button text="🔄 تحديث" styleClass="btn-secondary" onAction="#loadExpiryReport"/>
-                    <Button text="📥 تصدير إلى CSV" styleClass="btn-secondary" onAction="#handleExportExpiryCSV"/>
+                    <Button text="🔄 Refresh" styleClass="btn-secondary" onAction="#loadExpiryReport"/>
+                    <Button text="📥 Export to CSV" styleClass="btn-secondary" onAction="#handleExportExpiryCSV"/>
                 </HBox>
 
                 <VBox styleClass="card" VBox.vgrow="ALWAYS">
@@ -173,11 +173,11 @@
                     -->
                     <TableView fx:id="tblExpiryReport" VBox.vgrow="ALWAYS">
                         <columns>
-                            <TableColumn fx:id="colRepExpName" text="اسم الدواء" prefWidth="260"/>
-                            <TableColumn fx:id="colRepExpBatch" text="رقم التشغيلة (Batch)" prefWidth="140"/>
-                            <TableColumn fx:id="colRepExpDate" text="تاريخ الصلاحية" prefWidth="140"/>
-                            <TableColumn fx:id="colRepExpRemaining" text="الكمية المتبقية" prefWidth="120"/>
-                            <TableColumn fx:id="colRepExpStatus" text="الحالة" prefWidth="130"/>
+                            <TableColumn fx:id="colRepExpName" text="Medicine Name" prefWidth="260"/>
+                            <TableColumn fx:id="colRepExpBatch" text="Batch No." prefWidth="140"/>
+                            <TableColumn fx:id="colRepExpDate" text="Expiry Date" prefWidth="140"/>
+                            <TableColumn fx:id="colRepExpRemaining" text="Remaining" prefWidth="120"/>
+                            <TableColumn fx:id="colRepExpStatus" text="Status" prefWidth="130"/>
                         </columns>
                     </TableView>
                 </VBox>

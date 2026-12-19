@@ -60,12 +60,12 @@ public class MedicinesController {
     // الفلاتر: قائمة التصنيف من InventoryService، وقائمة الحالة ثابتة،
     // وثلاث Listeners: أي تغيير في البحث أو أي فلتر بيعيد تحميل الجدول فورًا.
     private void setupFilters() {
-        cmbCategoryFilter.getItems().add("الكل (All)");
+        cmbCategoryFilter.getItems().add("All");
         cmbCategoryFilter.getItems().addAll(inventoryService.getAllowedCategories());
-        cmbCategoryFilter.setValue("الكل (All)");
+        cmbCategoryFilter.setValue("All");
 
-        cmbStatusFilter.setItems(FXCollections.observableArrayList("الكل (All)", "نشط (Active)", "معطل (Inactive)"));
-        cmbStatusFilter.setValue("الكل (All)");
+        cmbStatusFilter.setItems(FXCollections.observableArrayList("All", "Active", "Inactive"));
+        cmbStatusFilter.setValue("All");
 
         txtSearch.textProperty().addListener((obs, oldVal, newVal) -> loadMedicines());
         cmbCategoryFilter.valueProperty().addListener((obs, oldVal, newVal) -> loadMedicines());
@@ -94,7 +94,7 @@ public class MedicinesController {
                 if (empty || price == null) {
                     setText(null);
                 } else {
-                    setText(String.format("%.2f ج.م", price));
+                    setText(String.format("%.2f EGP", price));
                 }
             }
         });
@@ -127,7 +127,7 @@ public class MedicinesController {
                 if (empty || active == null) {
                     setGraphic(null);
                 } else {
-                    Label badge = new Label(active ? "نشط" : "معطل");
+                    Label badge = new Label(active ? "Active" : "Inactive");
                     badge.getStyleClass().add(active ? "badge-active" : "badge-inactive");
                     setGraphic(badge);
                 }
@@ -136,8 +136,8 @@ public class MedicinesController {
 
         // عمود الأزرار: زرار تعديل وزرار تعطيل/تفعيل جنب بعض في HBox.
         colActions.setCellFactory(col -> new TableCell<>() {
-            private final Button btnEdit = new Button("تعديل");
-            private final Button btnToggle = new Button("تعطيل/تفعيل");
+            private final Button btnEdit = new Button("Edit");
+            private final Button btnToggle = new Button("Toggle");
             private final HBox pane = new HBox(6, btnEdit, btnToggle);
 
             {
@@ -156,7 +156,7 @@ public class MedicinesController {
                             medicineDAO.setStatus(med.getMedicineId(), !med.isActive());
                             loadMedicines();
                         } catch (SQLException ex) {
-                            showError("خطأ في تحديث الحالة: " + ex.getMessage());
+                            showError("Failed to update status: " + ex.getMessage());
                         }
                     }
                 });
@@ -176,17 +176,17 @@ public class MedicinesController {
         try {
             String query = txtSearch.getText();
             String cat = cmbCategoryFilter.getValue();
-            if ("الكل (All)".equals(cat)) cat = "All";
+            if ("All".equals(cat)) cat = "All";
 
             String status = cmbStatusFilter.getValue();
             String statusParam = null;
-            if ("نشط (Active)".equals(status)) statusParam = "Active";
-            else if ("معطل (Inactive)".equals(status)) statusParam = "Inactive";
+            if ("Active".equals(status)) statusParam = "Active";
+            else if ("Inactive".equals(status)) statusParam = "Inactive";
 
             List<Medicine> list = medicineDAO.getMedicines(query, cat, statusParam);
             tblMedicines.setItems(FXCollections.observableArrayList(list));
         } catch (SQLException e) {
-            showError("فشل تحميل قائمة الأدوية: " + e.getMessage());
+            showError("Failed to load the medicine list: " + e.getMessage());
         }
     }
 
@@ -194,8 +194,8 @@ public class MedicinesController {
     // مسح كل الفلاتر والرجوع لعرض الكل.
     public void handleClearFilters() {
         txtSearch.clear();
-        cmbCategoryFilter.setValue("الكل (All)");
-        cmbStatusFilter.setValue("الكل (All)");
+        cmbCategoryFilter.setValue("All");
+        cmbStatusFilter.setValue("All");
         loadMedicines();
     }
 
@@ -210,10 +210,10 @@ public class MedicinesController {
     // لاحظ: مفيش حقل رصيد — الرصيد بيتحسب من التشغيلات.
     private void showMedicineDialog(Medicine existing) {
         Dialog<Medicine> dialog = new Dialog<>();
-        dialog.setTitle(existing == null ? "إضافة دواء جديد للكتالوج" : "تعديل بيانات الدواء");
-        dialog.setHeaderText(existing == null ? "أدخل بيانات الصنف الدوائي الجديد" : "تعديل صنف: " + existing.getMedicineName());
+        dialog.setTitle(existing == null ? "Add New Medicine" : "Edit Medicine");
+        dialog.setHeaderText(existing == null ? "Enter the new medicine details" : "Edit medicine: " + existing.getMedicineName());
 
-        ButtonType btnSaveType = new ButtonType("حفظ البيانات", ButtonBar.ButtonData.OK_DONE);
+        ButtonType btnSaveType = new ButtonType("Save", ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().addAll(btnSaveType, ButtonType.CANCEL);
 
         GridPane grid = new GridPane();
@@ -222,29 +222,29 @@ public class MedicinesController {
         grid.setPadding(new Insets(20, 20, 10, 10));
 
         TextField nameField = new TextField(existing != null ? existing.getMedicineName() : "");
-        nameField.setPromptText("اسم الدواء بالعربية أو الإنجليزية");
+        nameField.setPromptText("Medicine name in Arabic or English");
 
         ComboBox<String> catBox = new ComboBox<>(FXCollections.observableArrayList(inventoryService.getAllowedCategories()));
         catBox.setValue(existing != null ? existing.getCategory() : inventoryService.getAllowedCategories().get(0));
 
         TextField barcodeField = new TextField(existing != null && existing.getBarcode() != null ? existing.getBarcode() : "");
-        barcodeField.setPromptText("الباركود الدولي (اختياري)");
+        barcodeField.setPromptText("International barcode (optional)");
 
         TextField priceField = new TextField(existing != null ? existing.getSalePriceEgp().toString() : "0.00");
-        priceField.setPromptText("سعر البيع بالجنيه");
+        priceField.setPromptText("Sale price in EGP");
 
         TextField reorderField = new TextField(existing != null ? String.valueOf(existing.getReorderLevel()) : "10");
-        reorderField.setPromptText("الحد الأدنى للتنبيه");
+        reorderField.setPromptText("Reorder level");
 
-        grid.add(new Label("اسم الدواء: *"), 0, 0);
+        grid.add(new Label("Medicine Name: *"), 0, 0);
         grid.add(nameField, 1, 0);
-        grid.add(new Label("التصنيف: *"), 0, 1);
+        grid.add(new Label("Category: *"), 0, 1);
         grid.add(catBox, 1, 1);
-        grid.add(new Label("الباركود:"), 0, 2);
+        grid.add(new Label("Barcode:"), 0, 2);
         grid.add(barcodeField, 1, 2);
-        grid.add(new Label("سعر البيع (ج.م): *"), 0, 3);
+        grid.add(new Label("Sale Price (EGP): *"), 0, 3);
         grid.add(priceField, 1, 3);
-        grid.add(new Label("حد إعادة الطلب: *"), 0, 4);
+        grid.add(new Label("Reorder Level: *"), 0, 4);
         grid.add(reorderField, 1, 4);
 
         dialog.getDialogPane().setContent(grid);
@@ -253,16 +253,16 @@ public class MedicinesController {
             if (dialogButton == btnSaveType) {
                 try {
                     String name = nameField.getText().trim();
-                    if (name.isEmpty()) throw new IllegalArgumentException("اسم الدواء مطلوب");
+                    if (name.isEmpty()) throw new IllegalArgumentException("Medicine name is required");
 
                     String barcode = barcodeField.getText().trim();
                     if (barcode.isEmpty()) barcode = null;
 
                     BigDecimal price = new BigDecimal(priceField.getText().trim());
-                    if (price.compareTo(BigDecimal.ZERO) < 0) throw new IllegalArgumentException("السعر لا يمكن أن يكون سالباً");
+                    if (price.compareTo(BigDecimal.ZERO) < 0) throw new IllegalArgumentException("Price cannot be negative");
 
                     int reorder = Integer.parseInt(reorderField.getText().trim());
-                    if (reorder < 0) throw new IllegalArgumentException("حد الطلب لا يمكن أن يكون سالباً");
+                    if (reorder < 0) throw new IllegalArgumentException("Reorder level cannot be negative");
 
                     Medicine med = existing != null ? existing : new Medicine();
                     med.setMedicineName(name);
@@ -274,7 +274,7 @@ public class MedicinesController {
 
                     return med;
                 } catch (Exception e) {
-                    showError("خطأ في المدخلات: " + e.getMessage());
+                    showError("Invalid input: " + e.getMessage());
                     return null;
                 }
             }
@@ -288,27 +288,27 @@ public class MedicinesController {
                 if (existing == null) {
                     // فحص إن الباركود مش مستخدم لدواء تاني قبل ما نحفظ.
                     if (med.getBarcode() != null && !medicineDAO.isBarcodeUnique(med.getBarcode(), null)) {
-                        showError("الباركود مسجل مسبقاً لدواء آخر!");
+                        showError("This barcode is already registered to another medicine!");
                         return;
                     }
                     medicineDAO.insertMedicine(med);
                 } else {
                     if (med.getBarcode() != null && !medicineDAO.isBarcodeUnique(med.getBarcode(), med.getMedicineId())) {
-                        showError("الباركود مسجل مسبقاً لدواء آخر!");
+                        showError("This barcode is already registered to another medicine!");
                         return;
                     }
                     medicineDAO.updateMedicine(med);
                 }
                 loadMedicines();
             } catch (SQLException e) {
-                showError("خطأ بقاعدة البيانات: " + e.getMessage());
+                showError("Database error: " + e.getMessage());
             }
         });
     }
 
     private void showError(String msg) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setTitle("تنبيه");
+        alert.setTitle("Alert");
         alert.setHeaderText(null);
         alert.setContentText(msg);
         alert.showAndWait();

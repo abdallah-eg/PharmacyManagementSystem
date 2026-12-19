@@ -20,36 +20,36 @@
             <!--
                  عنوان الشاشة — نفس نمط باقي الشاشات.
             -->
-            <Label text="سجل وفواتير المشتريات (Purchases &amp; Receiving)" styleClass="page-header"/>
-            <Label text="تسجيل استلام الشحنات الدوائية، رقم التشغيلة، وتاريخ الصلاحية لزيادة الرصيد المخزني" styleClass="page-subtitle"/>
+            <Label text="Purchases &amp; Receiving" styleClass="page-header"/>
+            <Label text="Record received medicine shipments, batch numbers and expiry dates to increase stock" styleClass="page-subtitle"/>
         </VBox>
     </HBox>
 
     <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
         <!-- تاب 1: فاتورة توريد جديدة. -->
-        <Tab text="➕ تسجيل فاتورة توريد جديدة">
+        <Tab text="➕ New Purchase Invoice">
             <VBox spacing="14" style="-fx-padding: 16 0 0 0;">
                 
                 <!-- بيانات رأس الفاتورة: المورد ورقم الفاتورة وتاريخها. -->
                 <HBox spacing="16" styleClass="card" alignment="CENTER_LEFT">
                     <VBox spacing="4" prefWidth="280">
-                        <Label text="المورد / الشركة: *" style="-fx-font-weight: bold; -fx-text-fill: #334155;"/>
+                        <Label text="Supplier / Company: *" style="-fx-font-weight: bold; -fx-text-fill: #334155;"/>
                         <!--
                              اختيار المورد: بيعرض أسماء الموردين (toString في كلاس Supplier).
                         -->
-                        <ComboBox fx:id="cmbSupplier" promptText="اختر شركة التوريد..." prefWidth="280"/>
+                        <ComboBox fx:id="cmbSupplier" promptText="Select the supplier..." prefWidth="280"/>
                     </VBox>
 
                     <VBox spacing="4" prefWidth="200">
-                        <Label text="رقم إذن الاستلام / الفاتورة:" style="-fx-font-weight: bold; -fx-text-fill: #334155;"/>
+                        <Label text="Receipt / Invoice Number:" style="-fx-font-weight: bold; -fx-text-fill: #334155;"/>
                         <!--
                              رقم الفاتورة الورقي اللي جاي من شركة التوريد (اختياري).
                         -->
-                        <TextField fx:id="txtInvoiceNumber" promptText="مثال: INV-2024-901" prefWidth="200"/>
+                        <TextField fx:id="txtInvoiceNumber" promptText="e.g. INV-2024-901" prefWidth="200"/>
                     </VBox>
 
                     <VBox spacing="4" prefWidth="160">
-                        <Label text="تاريخ الشراء / الاستلام:" style="-fx-font-weight: bold; -fx-text-fill: #334155;"/>
+                        <Label text="Purchase / Receipt Date:" style="-fx-font-weight: bold; -fx-text-fill: #334155;"/>
                         <!--
                              تاريخ الفاتورة: افتراضيًا النهاردة.
                         -->
@@ -59,7 +59,7 @@
 
                 <!-- فورم إضافة بند للفاتورة (GridPane). -->
                 <VBox spacing="10" styleClass="card">
-                    <Label text="إضافة صنف دواء إلى الفاتورة (Batch &amp; Item Details)" styleClass="card-title"/>
+                    <Label text="Add an Item to the Invoice (Batch &amp; Item Details)" styleClass="card-title"/>
                     <GridPane hgap="12" vgap="10">
                         <columnConstraints>
                             <ColumnConstraints prefWidth="240"/>
@@ -71,22 +71,22 @@
                         </columnConstraints>
 
                         <!-- الصف الأول في الفورم: عناوين الحقول. -->
-                        <Label text="اختر الدواء *" GridPane.columnIndex="0" GridPane.rowIndex="0" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
-                        <Label text="رقم التشغيلة (Batch) *" GridPane.columnIndex="1" GridPane.rowIndex="0" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
-                        <Label text="تاريخ الصلاحية *" GridPane.columnIndex="2" GridPane.rowIndex="0" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
-                        <Label text="الكمية (علبة) *" GridPane.columnIndex="3" GridPane.rowIndex="0" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
-                        <Label text="سعر الشراء (ج.م) *" GridPane.columnIndex="4" GridPane.rowIndex="0" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
-                        <Label text="إجراء" GridPane.columnIndex="5" GridPane.rowIndex="0" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
+                        <Label text="Medicine *" GridPane.columnIndex="0" GridPane.rowIndex="0" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
+                        <Label text="Batch No. *" GridPane.columnIndex="1" GridPane.rowIndex="0" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
+                        <Label text="Expiry Date *" GridPane.columnIndex="2" GridPane.rowIndex="0" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
+                        <Label text="Qty (Boxes) *" GridPane.columnIndex="3" GridPane.rowIndex="0" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
+                        <Label text="Cost (EGP) *" GridPane.columnIndex="4" GridPane.rowIndex="0" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
+                        <Label text="Action" GridPane.columnIndex="5" GridPane.rowIndex="0" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
 
                         <!-- الصف التاني في الفورم: حقول الإدخال نفسها. -->
                         <!--
                              اختيار الدواء للبند الجديد.
                         -->
-                        <ComboBox fx:id="cmbMedicine" promptText="اختر دواء..." prefWidth="240" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                        <ComboBox fx:id="cmbMedicine" promptText="Select a medicine..." prefWidth="240" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
                         <!--
                              رقم التشغيلة — إجباري، وهو اللي يفرّق بين شحنتين لنفس الدوا.
                         -->
-                        <TextField fx:id="txtBatchNumber" promptText="مثال: B2024" prefWidth="130" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                        <TextField fx:id="txtBatchNumber" promptText="e.g. B2024" prefWidth="130" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
                         <!--
                              تاريخ الصلاحية — إجباري، ولازم يكون في المستقبل.
                         -->
@@ -94,7 +94,7 @@
                         <!--
                              الكمية الموردة من التشغيلة دي.
                         -->
-                        <TextField fx:id="txtQuantity" promptText="مثال: 50" prefWidth="100" GridPane.columnIndex="3" GridPane.rowIndex="1"/>
+                        <TextField fx:id="txtQuantity" promptText="e.g. 50" prefWidth="100" GridPane.columnIndex="3" GridPane.rowIndex="1"/>
                         <!--
                              سعر الشراء للوحدة (غير سعر البيع).
                         -->
@@ -102,38 +102,38 @@
                         <!--
                              زرار إضافة البند للفاتورة.
                         -->
-                        <Button text="➕ إضافة للبند" styleClass="btn-primary" onAction="#handleAddItem" GridPane.columnIndex="5" GridPane.rowIndex="1"/>
+                        <Button text="➕ Add Item" styleClass="btn-primary" onAction="#handleAddItem" GridPane.columnIndex="5" GridPane.rowIndex="1"/>
                     </GridPane>
                 </VBox>
 
                 <VBox styleClass="card" VBox.vgrow="ALWAYS" spacing="8">
-                    <Label text="أصناف الفاتورة الحالية:" styleClass="card-title"/>
+                    <Label text="Current Invoice Items:" styleClass="card-title"/>
                     <!--
                          جدول بنود الفاتورة قبل الحفظ.
                     -->
                     <TableView fx:id="tblNewItems" VBox.vgrow="ALWAYS" prefHeight="220">
                         <columns>
-                            <TableColumn fx:id="colItemName" text="اسم الدواء" prefWidth="240"/>
-                            <TableColumn fx:id="colItemBatch" text="رقم التشغيلة (Batch)" prefWidth="140"/>
-                            <TableColumn fx:id="colItemExpiry" text="تاريخ الصلاحية" prefWidth="120"/>
-                            <TableColumn fx:id="colItemQty" text="الكمية" prefWidth="90"/>
-                            <TableColumn fx:id="colItemCost" text="سعر الشراء (ج.م)" prefWidth="120"/>
-                            <TableColumn fx:id="colItemTotal" text="الإجمالي (ج.م)" prefWidth="130"/>
-                            <TableColumn fx:id="colItemAction" text="حذف" prefWidth="90"/>
+                            <TableColumn fx:id="colItemName" text="Medicine Name" prefWidth="240"/>
+                            <TableColumn fx:id="colItemBatch" text="Batch No." prefWidth="140"/>
+                            <TableColumn fx:id="colItemExpiry" text="Expiry Date" prefWidth="120"/>
+                            <TableColumn fx:id="colItemQty" text="Quantity" prefWidth="90"/>
+                            <TableColumn fx:id="colItemCost" text="Cost (EGP)" prefWidth="120"/>
+                            <TableColumn fx:id="colItemTotal" text="Total (EGP)" prefWidth="130"/>
+                            <TableColumn fx:id="colItemAction" text="Remove" prefWidth="90"/>
                         </columns>
                     </TableView>
 
                     <!-- ملخص الفاتورة وأزرارها (مسح الكل / ترحيل وحفظ). -->
                     <HBox alignment="CENTER_RIGHT" spacing="20" style="-fx-padding: 8 0 0 0;">
-                        <Label fx:id="lblItemsCount" text="عدد الأصناف: 0" style="-fx-font-weight: bold; -fx-text-fill: #475569; -fx-font-size: 14px;"/>
-                        <Label text="إجمالي الفاتورة:" style="-fx-font-weight: bold; -fx-font-size: 16px; -fx-text-fill: #0f172a;"/>
-                        <Label fx:id="lblGrandTotal" text="0.00 ج.م" style="-fx-font-weight: bold; -fx-font-size: 20px; -fx-text-fill: #0d9488;"/>
+                        <Label fx:id="lblItemsCount" text="Items: 0" style="-fx-font-weight: bold; -fx-text-fill: #475569; -fx-font-size: 14px;"/>
+                        <Label text="Invoice Total:" style="-fx-font-weight: bold; -fx-font-size: 16px; -fx-text-fill: #0f172a;"/>
+                        <Label fx:id="lblGrandTotal" text="0.00 EGP" style="-fx-font-weight: bold; -fx-font-size: 20px; -fx-text-fill: #0d9488;"/>
                         <Region HBox.hgrow="ALWAYS"/>
-                        <Button text="🗑️ مسح الكل" styleClass="btn-secondary" onAction="#handleClearInvoice"/>
+                        <Button text="🗑️ Clear All" styleClass="btn-secondary" onAction="#handleClearInvoice"/>
                         <!--
                              زرار الترحيل والحفظ: بيحفظ الفاتورة ويزوّد المخزون (أهم زرار في الشاشة).
                         -->
-                        <Button text="💾 ترحيل وحفظ فاتورة الشراء وتحديث المخزون" styleClass="btn-success" onAction="#handleSavePurchase"/>
+                        <Button text="💾 Save Purchase Invoice &amp; Update Stock" styleClass="btn-success" onAction="#handleSavePurchase"/>
                     </HBox>
                 </VBox>
 
@@ -141,16 +141,16 @@
         </Tab>
 
         <!-- تاب 2: سجل فواتير التوريد. -->
-        <Tab text="📋 سجل الفواتير والمشتريات السابقة">
+        <Tab text="📋 Purchase History">
             <VBox spacing="14" style="-fx-padding: 16 0 0 0;">
                 <HBox spacing="12" styleClass="card" alignment="CENTER_LEFT">
-                    <Label text="🔍 بحث في الفواتير:" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
+                    <Label text="🔍 Search Invoices:" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
                     <!--
                          بحث في سجل المشتريات.
                     -->
-                    <TextField fx:id="txtSearchHistory" promptText="ابحث برقم الفاتورة أو اسم المورد..." prefWidth="300"/>
+                    <TextField fx:id="txtSearchHistory" promptText="Search by invoice number or supplier name..." prefWidth="300"/>
                     <Region HBox.hgrow="ALWAYS"/>
-                    <Button text="🔄 تحديث السجل" styleClass="btn-secondary" onAction="#loadHistory"/>
+                    <Button text="🔄 Refresh History" styleClass="btn-secondary" onAction="#loadHistory"/>
                 </HBox>
 
                 <VBox styleClass="card" VBox.vgrow="ALWAYS">
@@ -159,13 +159,13 @@
                     -->
                     <TableView fx:id="tblHistory" VBox.vgrow="ALWAYS">
                         <columns>
-                            <TableColumn fx:id="colHistId" text="رقم العملية" prefWidth="85"/>
-                            <TableColumn fx:id="colHistInvoice" text="رقم الفاتورة" prefWidth="150"/>
-                            <TableColumn fx:id="colHistSupplier" text="المورد / الشركة" prefWidth="250"/>
-                            <TableColumn fx:id="colHistDate" text="تاريخ الشراء" prefWidth="130"/>
-                            <TableColumn fx:id="colHistTotal" text="إجمالي الفاتورة (ج.م)" prefWidth="150"/>
-                            <TableColumn fx:id="colHistItems" text="عدد الأصناف" prefWidth="100"/>
-                            <TableColumn fx:id="colHistActions" text="تفاصيل البنود" prefWidth="120"/>
+                            <TableColumn fx:id="colHistId" text="ID" prefWidth="85"/>
+                            <TableColumn fx:id="colHistInvoice" text="Invoice No." prefWidth="150"/>
+                            <TableColumn fx:id="colHistSupplier" text="Supplier / Company" prefWidth="250"/>
+                            <TableColumn fx:id="colHistDate" text="Purchase Date" prefWidth="130"/>
+                            <TableColumn fx:id="colHistTotal" text="Invoice Total (EGP)" prefWidth="150"/>
+                            <TableColumn fx:id="colHistItems" text="Items" prefWidth="100"/>
+                            <TableColumn fx:id="colHistActions" text="Item Details" prefWidth="120"/>
                         </columns>
                     </TableView>
                 </VBox>

@@ -102,10 +102,10 @@ public class DashboardController {
                 } else {
                     Label badge = new Label();
                     if ("EXPIRED".equalsIgnoreCase(status)) {
-                        badge.setText("منتهي الصلاحية");
+                        badge.setText("Expired");
                         badge.getStyleClass().add("badge-expired");
                     } else {
-                        badge.setText("قريب الانتهاء");
+                        badge.setText("Expiring");
                         badge.getStyleClass().add("badge-warning");
                     }
                     setGraphic(badge);
@@ -126,7 +126,7 @@ public class DashboardController {
             ReportDAO.DashboardKPIs kpis = reportDAO.getDashboardKPIs();
             lblTotalMedicines.setText(String.format("%,d", kpis.totalMedicines()));
             lblTotalStock.setText(String.format("%,d", kpis.totalSellableStock()));
-            lblTodaySales.setText(String.format("%,.2f ج.م", kpis.todaySalesEgp()));
+            lblTodaySales.setText(String.format("%,.2f EGP", kpis.todaySalesEgp()));
             lblLowStockCount.setText(String.format("%,d", kpis.lowStockCount()));
 
             // 2) الرسم البياني: مبيعات آخر 7 أيام.
@@ -135,7 +135,7 @@ public class DashboardController {
             // عشان يبان تحت العمود من غير زحمة.
             Map<String, BigDecimal> chartMap = reportDAO.getLast7DaysSalesChartData();
             XYChart.Series<String, Number> series = new XYChart.Series<>();
-            series.setName("المبيعات اليومية");
+            series.setName("Daily Sales");
             for (Map.Entry<String, BigDecimal> entry : chartMap.entrySet()) {
                 // بنقصّر التاريخ لشكل MM-dd بس، عشان يبان تحت العمود من غير زحمة.
                 String dateLabel = entry.getKey().length() >= 10 ? entry.getKey().substring(5) : entry.getKey();

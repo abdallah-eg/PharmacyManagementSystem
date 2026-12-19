@@ -46,7 +46,7 @@ public class MainApp extends Application {
             scene.getStylesheets().add(getClass().getResource("/com/pharmacy/css/style.css").toExternalForm());
             // بنضيف ملف التصميم style.css على الشاشة كلها، وهو اللي بيدي الألوان والخطوط والأشكال.
 
-            primaryStage.setTitle("نظام إدارة الصيدلية المتكامل — PharmaCare Desktop (FEFO Community Edition)");
+            primaryStage.setTitle("PharmaCare Desktop - Integrated Pharmacy Management System (FEFO Community Edition)");
             // عنوان النافذة اللي بيظهر في الشريط العلوي.
             primaryStage.setMinWidth(1080);
             // أقل عرض مسموح، عشان الجداول ما تتصغرش لدرجة تخرب الشكل.

@@ -19,8 +19,8 @@
             <!--
                  عنوان الشاشة ووصفها — نفس نمط باقي الشاشات.
             -->
-            <Label text="شاشة الكاشير ونقطة البيع (Sales POS Terminal)" styleClass="page-header"/>
-            <Label text="صرف الأدوية الفوري مع تخصيص آلي من أقدم تشغيلة صالحة (FEFO Guarded Engine)" styleClass="page-subtitle"/>
+            <Label text="Sales POS Terminal" styleClass="page-header"/>
+            <Label text="Instant dispensing with automatic allocation from the oldest valid batch (FEFO guarded)" styleClass="page-subtitle"/>
         </VBox>
         <Region HBox.hgrow="ALWAYS"/>
         <Label fx:id="lblClock" text="" style="-fx-font-size: 13px; -fx-text-fill: #64748b; -fx-font-weight: bold;"/>
@@ -28,7 +28,7 @@
 
     <TabPane fx:id="salesTabPane" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
         <!-- تاب 1: نقطة البيع (الكاشير). -->
-        <Tab text="🛒 نقطة البيع وصرف الأدوية">
+        <Tab text="🛒 Point of Sale">
             <HBox spacing="16" style="-fx-padding: 14 0 0 0;" VBox.vgrow="ALWAYS">
 
                 <!-- العمود الشمال: البحث والسلة. -->
@@ -36,41 +36,41 @@
 
                     <!-- شريط البحث السريع والإضافة. -->
                     <HBox spacing="10" styleClass="card" alignment="CENTER_LEFT">
-                        <Label text="🔍 باركود / دواء:" style="-fx-font-weight: bold; -fx-text-fill: #334155;"/>
+                        <Label text="Barcode" style="-fx-font-weight: bold; -fx-text-fill: #334155;"/>
                         <!--
                              حقل الباركود: Enter فيه بينادي البحث ويضيف الدواء للسلة على طول (سرعة الكاشير).
                         -->
-                        <TextField fx:id="txtBarcodeSearch" promptText="امسح الباركود أو اكتب اسم الدواء واضغط Enter..."
+                        <TextField fx:id="txtBarcodeSearch" promptText="Scan the barcode or type the medicine name and press Enter..."
                                    prefWidth="300" onAction="#handleSearchEnter"/>
 
-                        <Label text="الكمية:" style="-fx-font-weight: bold; -fx-text-fill: #334155;"/>
+                        <Label text="Qty" style="-fx-font-weight: bold; -fx-text-fill: #334155;"/>
                         <Spinner fx:id="spnQuantity" prefWidth="90" editable="true"/>
 
                         <!--
                              زرار "إضافة للسلة": بيشتغل بالباركود أو بالاختيار من القائمة.
                         -->
-                        <Button text="➕ إضافة للسلة" styleClass="btn-primary" onAction="#handleAddToCart"/>
+                        <Button text="➕ Add" styleClass="btn-primary" onAction="#handleAddToCart"/>
 
                         <Region HBox.hgrow="ALWAYS"/>
                         <Label fx:id="lblAvailableStockPrompt" text="" style="-fx-font-weight: bold; -fx-text-fill: #0284c7;"/>
                     </HBox>
 
                     <HBox spacing="10" styleClass="card" alignment="CENTER_LEFT">
-                        <Label text="أو اختر من الكتالوج:" style="-fx-font-weight: bold; -fx-text-fill: #64748b;"/>
+                        <Label text="Or pick:" style="-fx-font-weight: bold; -fx-text-fill: #64748b;"/>
                         <!--
                              القائمة المنسدلة: بتعرض الدواء وسعره (بسبب toString في كلاس Medicine).
                         -->
-                        <ComboBox fx:id="cmbQuickMedicine" promptText="اختر دواء يحتوي رصيداً صالحاً للبيع..." prefWidth="300"/>
-                        <Button text="اختيار الصنف" styleClass="btn-secondary" onAction="#handleQuickSelect"/>
+                        <ComboBox fx:id="cmbQuickMedicine" promptText="Select a medicine..." prefWidth="300"/>
+                        <Button text="Pick" styleClass="btn-secondary" onAction="#handleQuickSelect"/>
                         <Region HBox.hgrow="ALWAYS"/>
-                        <Button text="🔄 تحديث الأرصدة" styleClass="btn-secondary" onAction="#loadSellableMedicines"/>
+                        <Button text="🔄 Refresh" styleClass="btn-secondary" onAction="#loadSellableMedicines"/>
                     </HBox>
 
                     <VBox styleClass="card" VBox.vgrow="ALWAYS" spacing="8">
                         <HBox alignment="CENTER_LEFT">
-                            <Label text="🛒 محتويات سلة البيع الحالية:" styleClass="card-title"/>
+                            <Label text="🛒 Current Cart:" styleClass="card-title"/>
                             <Region HBox.hgrow="ALWAYS"/>
-                            <Button text="🗑️ تفريغ السلة" styleClass="btn-secondary" onAction="#handleClearCart"/>
+                            <Button text="🗑️ Clear Cart" styleClass="btn-secondary" onAction="#handleClearCart"/>
                         </HBox>
 
                         <!--
@@ -78,11 +78,11 @@
                         -->
                         <TableView fx:id="tblCart" VBox.vgrow="ALWAYS">
                             <columns>
-                                <TableColumn fx:id="colCartName" text="اسم الدواء" prefWidth="250"/>
-                                <TableColumn fx:id="colCartPrice" text="سعر الوحدة (ج.م)" prefWidth="130"/>
-                                <TableColumn fx:id="colCartQty" text="الكمية المطلوبة" prefWidth="110"/>
-                                <TableColumn fx:id="colCartTotal" text="الإجمالي (ج.م)" prefWidth="140"/>
-                                <TableColumn fx:id="colCartAction" text="حذف" prefWidth="85"/>
+                                <TableColumn fx:id="colCartName" text="Medicine Name" prefWidth="250"/>
+                                <TableColumn fx:id="colCartPrice" text="Unit Price (EGP)" prefWidth="130"/>
+                                <TableColumn fx:id="colCartQty" text="Quantity" prefWidth="110"/>
+                                <TableColumn fx:id="colCartTotal" text="Total (EGP)" prefWidth="140"/>
+                                <TableColumn fx:id="colCartAction" text="Remove" prefWidth="85"/>
                             </columns>
                         </TableView>
                     </VBox>
@@ -90,10 +90,10 @@
 
                 <!-- العمود اليمين: صندوق الدفع وإتمام البيع. -->
                 <VBox spacing="14" prefWidth="350" styleClass="card">
-                    <Label text="ملخص الفاتورة والدفع" styleClass="card-title" style="-fx-font-size: 16px;"/>
+                    <Label text="Payment Summary" styleClass="card-title" style="-fx-font-size: 16px;"/>
 
                     <VBox spacing="4">
-                        <Label text="طريقة الدفع (Payment Method): *" style="-fx-font-weight: bold; -fx-text-fill: #334155;"/>
+                        <Label text="Payment Method: *" style="-fx-font-weight: bold; -fx-text-fill: #334155;"/>
                         <!--
                              طريقة الدفع: نقدي أو بطاقة.
                         -->
@@ -102,13 +102,13 @@
 
                     <!-- المجموع الفرعي (قبل الخصم). -->
                     <HBox alignment="CENTER_LEFT">
-                        <Label text="المجموع الفرعي:" style="-fx-font-size: 14px; -fx-text-fill: #475569;"/>
+                        <Label text="Subtotal:" style="-fx-font-size: 14px; -fx-text-fill: #475569;"/>
                         <Region HBox.hgrow="ALWAYS"/>
-                        <Label fx:id="lblSubtotal" text="0.00 ج.م" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #1e293b;"/>
+                        <Label fx:id="lblSubtotal" text="0.00 EGP" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #1e293b;"/>
                     </HBox>
 
                     <HBox alignment="CENTER_LEFT" spacing="10">
-                        <Label text="نسبة الخصم (%):" style="-fx-font-size: 13px; -fx-text-fill: #475569;"/>
+                        <Label text="Discount %:" style="-fx-font-size: 13px; -fx-text-fill: #475569;"/>
                         <Region HBox.hgrow="ALWAYS"/>
                         <!--
                              نسبة الخصم: رقم من 0 لـ 100، وأي قيمة برّه المدى بتتلغي.
@@ -118,21 +118,21 @@
 
                     <!-- قيمة الخصم بالجنيه، وبتتحسب من النسبة. -->
                     <HBox alignment="CENTER_LEFT">
-                        <Label text="قيمة الخصم:" style="-fx-font-size: 13px; -fx-text-fill: #dc2626;"/>
+                        <Label text="Discount Amount:" style="-fx-font-size: 13px; -fx-text-fill: #dc2626;"/>
                         <Region HBox.hgrow="ALWAYS"/>
-                        <Label fx:id="lblDiscountAmount" text="0.00 ج.م" style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #dc2626;"/>
+                        <Label fx:id="lblDiscountAmount" text="0.00 EGP" style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #dc2626;"/>
                     </HBox>
 
                     <Separator/>
 
                     <!-- الصافي بعد الخصم، وهو اللي العميل بيدفعه. -->
                     <VBox spacing="4" style="-fx-background-color: #f1f5f9; -fx-padding: 12px; -fx-background-radius: 6px;">
-                        <Label text="المبلغ المطلوب سداده:" style="-fx-font-size: 13px; -fx-text-fill: #0f172a; -fx-font-weight: bold;"/>
-                        <Label fx:id="lblNetTotal" text="0.00 ج.م" style="-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #0d9488;"/>
+                        <Label text="Amount Due:" style="-fx-font-size: 13px; -fx-text-fill: #0f172a; -fx-font-weight: bold;"/>
+                        <Label fx:id="lblNetTotal" text="0.00 EGP" style="-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #0d9488;"/>
                     </VBox>
 
                     <HBox alignment="CENTER_LEFT" spacing="10">
-                        <Label text="المدفوع نقداً:" style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #334155;"/>
+                        <Label text="Paid:" style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #334155;"/>
                         <Region HBox.hgrow="ALWAYS"/>
                         <!--
                              المبلغ المدفوع: بيتحسب منه الباقي للعميل.
@@ -143,9 +143,9 @@
 
                     <!-- الباقي للعميل = المدفوع ناقص الصافي. -->
                     <HBox alignment="CENTER_LEFT">
-                        <Label text="المتبقي للعميل (الباقي):" style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #475569;"/>
+                        <Label text="Change Due:" style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #475569;"/>
                         <Region HBox.hgrow="ALWAYS"/>
-                        <Label fx:id="lblChangeDue" text="0.00 ج.م" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #0284c7;"/>
+                        <Label fx:id="lblChangeDue" text="0.00 EGP" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #0284c7;"/>
                     </HBox>
 
                     <Region VBox.vgrow="ALWAYS"/>
@@ -153,23 +153,23 @@
                     <!--
                          زرار إتمام البيع: بينادي الدالة اللي بتتحقق وبتنفذ البيع بـ FEFO.
                     -->
-                    <Button text="✅ إتمام البيع وخصم المخزون (FEFO)" prefHeight="48" maxWidth="Infinity"
+                    <Button text="✅ Complete Sale" prefHeight="48" maxWidth="Infinity"
                             styleClass="btn-success" style="-fx-font-size: 14px;" onAction="#handleCompleteSale"/>
                 </VBox>
 
             </HBox>
         </Tab>
 
-        <Tab text="📋 سجل فواتير المبيعات السابقة">
+        <Tab text="📋 Sales History">
             <VBox spacing="14" style="-fx-padding: 14 0 0 0;">
                 <HBox spacing="12" styleClass="card" alignment="CENTER_LEFT">
-                    <Label text="🔍 بحث في الفواتير:" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
+                    <Label text="🔍 Search Invoices:" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
                     <!--
                          تاب السجل: بحث فوري برقم الفاتورة أو التاريخ.
                     -->
-                    <TextField fx:id="txtSearchSalesHistory" promptText="ابحث برقم الفاتورة أو التاريخ..." prefWidth="280"/>
+                    <TextField fx:id="txtSearchSalesHistory" promptText="Search by invoice number or date..." prefWidth="280"/>
                     <Region HBox.hgrow="ALWAYS"/>
-                    <Button text="🔄 تحديث السجل" styleClass="btn-secondary" onAction="#loadSalesHistory"/>
+                    <Button text="🔄 Refresh History" styleClass="btn-secondary" onAction="#loadSalesHistory"/>
                 </HBox>
 
                 <VBox styleClass="card" VBox.vgrow="ALWAYS">
@@ -178,11 +178,11 @@
                     -->
                     <TableView fx:id="tblSalesHistory" VBox.vgrow="ALWAYS">
                         <columns>
-                            <TableColumn fx:id="colHistSaleId" text="رقم الفاتورة" prefWidth="90"/>
-                            <TableColumn fx:id="colHistSaleDate" text="التاريخ والوقت" prefWidth="180"/>
-                            <TableColumn fx:id="colHistSaleMethod" text="طريقة الدفع" prefWidth="130"/>
-                            <TableColumn fx:id="colHistSaleTotal" text="المبلغ الإجمالي (ج.م)" prefWidth="160"/>
-                            <TableColumn fx:id="colHistSaleActions" text="تفاصيل البنود والتشغيلات" prefWidth="180"/>
+                            <TableColumn fx:id="colHistSaleId" text="ID" prefWidth="90"/>
+                            <TableColumn fx:id="colHistSaleDate" text="Date &amp; Time" prefWidth="180"/>
+                            <TableColumn fx:id="colHistSaleMethod" text="Payment Method" prefWidth="130"/>
+                            <TableColumn fx:id="colHistSaleTotal" text="Total Amount (EGP)" prefWidth="160"/>
+                            <TableColumn fx:id="colHistSaleActions" text="Items" prefWidth="180"/>
                         </columns>
                     </TableView>
                 </VBox>

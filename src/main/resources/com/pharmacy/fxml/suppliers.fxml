@@ -20,31 +20,31 @@
             <!--
                  عنوان الشاشة + وصف صغير تحته. الكلاسات دي معرّفة في style.css.
             -->
-            <Label text="سجل وإدارة الموردين (Suppliers Management)" styleClass="page-header"/>
-            <Label text="إدارة بيانات موردي وشركات الأدوية ومتابعة أرقام الاتصال والعناوين وحالة التفعيل" styleClass="page-subtitle"/>
+            <Label text="Suppliers Management" styleClass="page-header"/>
+            <Label text="Manage medicine suppliers and companies: contact numbers, addresses and activation status" styleClass="page-subtitle"/>
         </VBox>
         <Region HBox.hgrow="ALWAYS"/>
         <!--
              onAction="#اسم_الدالة" معناها: لما تدوس، نادي الدالة دي في الكنترولر.
         -->
-        <Button text="➕ إضافة مورد جديد" styleClass="btn-primary" onAction="#handleNewSupplier"/>
+        <Button text="➕ New Supplier" styleClass="btn-primary" onAction="#handleNewSupplier"/>
     </HBox>
 
     <HBox spacing="12" styleClass="card" alignment="CENTER_LEFT">
-        <Label text="🔍 بحث:" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
+        <Label text="🔍 Search:" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
         <!--
              حقل البحث: مربوط بـ txtSearch في الكنترولر، وأي كتابة فيه بتعيد تحميل الجدول.
         -->
-        <TextField fx:id="txtSearch" promptText="ابحث باسم المورد أو رقم الهاتف أو العنوان..." prefWidth="320"/>
+        <TextField fx:id="txtSearch" promptText="Search by supplier name, phone number or address..." prefWidth="320"/>
 
-        <Label text="الحالة:" style="-fx-font-weight: bold; -fx-text-fill: #475569; -fx-padding: 0 0 0 10px;"/>
+        <Label text="Status:" style="-fx-font-weight: bold; -fx-text-fill: #475569; -fx-padding: 0 0 0 10px;"/>
         <!--
              فلتر الحالة: قائمته بتتملا من الكود (الكل/نشط/معطل) مش من الـ FXML.
         -->
         <ComboBox fx:id="cmbStatusFilter" prefWidth="140"/>
 
         <Region HBox.hgrow="ALWAYS"/>
-        <Button text="🔄 تحديث" styleClass="btn-secondary" onAction="#loadSuppliers"/>
+        <Button text="🔄 Refresh" styleClass="btn-secondary" onAction="#loadSuppliers"/>
     </HBox>
 
     <VBox styleClass="card" VBox.vgrow="ALWAYS">
@@ -53,12 +53,12 @@
         -->
         <TableView fx:id="tblSuppliers" VBox.vgrow="ALWAYS">
             <columns>
-                <TableColumn fx:id="colId" text="كود" prefWidth="70"/>
-                <TableColumn fx:id="colName" text="اسم الشركة / المورد" prefWidth="280"/>
-                <TableColumn fx:id="colPhone" text="رقم الهاتف" prefWidth="180"/>
-                <TableColumn fx:id="colAddress" text="العنوان / المقر" prefWidth="250"/>
-                <TableColumn fx:id="colStatus" text="الحالة" prefWidth="110"/>
-                <TableColumn fx:id="colActions" text="العمليات" prefWidth="160"/>
+                <TableColumn fx:id="colId" text="Code" prefWidth="70"/>
+                <TableColumn fx:id="colName" text="Company / Supplier Name" prefWidth="280"/>
+                <TableColumn fx:id="colPhone" text="Phone Number" prefWidth="180"/>
+                <TableColumn fx:id="colAddress" text="Address" prefWidth="250"/>
+                <TableColumn fx:id="colStatus" text="Status" prefWidth="110"/>
+                <TableColumn fx:id="colActions" text="Actions" prefWidth="160"/>
             </columns>
         </TableView>
     </VBox>

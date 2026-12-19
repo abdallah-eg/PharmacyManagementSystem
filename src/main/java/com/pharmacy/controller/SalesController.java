@@ -118,7 +118,7 @@ public class SalesController {
             @Override
             protected void updateItem(BigDecimal val, boolean empty) {
                 super.updateItem(val, empty);
-                setText((empty || val == null) ? null : String.format("%.2f ج.م", val));
+                setText((empty || val == null) ? null : String.format("%.2f EGP", val));
             }
         });
 
@@ -126,7 +126,7 @@ public class SalesController {
             @Override
             protected void updateItem(BigDecimal val, boolean empty) {
                 super.updateItem(val, empty);
-                setText((empty || val == null) ? null : String.format("%.2f ج.م", val));
+                setText((empty || val == null) ? null : String.format("%.2f EGP", val));
             }
         });
 
@@ -162,12 +162,12 @@ public class SalesController {
             @Override
             protected void updateItem(BigDecimal val, boolean empty) {
                 super.updateItem(val, empty);
-                setText((empty || val == null) ? null : String.format("%.2f ج.م", val));
+                setText((empty || val == null) ? null : String.format("%.2f EGP", val));
             }
         });
 
         colHistSaleActions.setCellFactory(col -> new TableCell<>() {
-            private final Button btnDetails = new Button("عرض بنود الفاتورة");
+            private final Button btnDetails = new Button("View Invoice Items");
             {
                 btnDetails.getStyleClass().add("tbl-btn-edit");
                 btnDetails.setOnAction(e -> {
@@ -193,7 +193,7 @@ public class SalesController {
 
         cmbQuickMedicine.valueProperty().addListener((obs, oldVal, selected) -> {
             if (selected != null) {
-                lblAvailableStockPrompt.setText("الرصيد المتاح: " + selected.getSellableStock() + " علبة");
+                lblAvailableStockPrompt.setText("Available stock: " + selected.getSellableStock() + " boxes");
             } else {
                 lblAvailableStockPrompt.setText("");
             }
@@ -207,7 +207,7 @@ public class SalesController {
             cachedSellableMedicines = medicineDAO.getActiveSellableMedicines();
             cmbQuickMedicine.setItems(FXCollections.observableArrayList(cachedSellableMedicines));
         } catch (SQLException e) {
-            showError("فشل تحميل قائمة الأدوية: " + e.getMessage());
+            showError("Failed to load the medicine list: " + e.getMessage());
         }
     }
 
@@ -228,7 +228,7 @@ public class SalesController {
         }
 
         if (found == null) {
-            showError("لم يتم العثور على دواء مطابق أو ليس لديه رصيد غير منتهي الصلاحية.");
+            showError("No matching medicine was found, or it has no unexpired stock.");
             return;
         }
 
@@ -242,7 +242,7 @@ public class SalesController {
     public void handleQuickSelect() {
         Medicine selected = cmbQuickMedicine.getValue();
         if (selected == null) {
-            showError("اختر دواء من القائمة أولاً.");
+            showError("Pick a medicine from the list first.");
             return;
         }
         addMedicineToCart(selected, spnQuantity.getValue());
@@ -257,7 +257,7 @@ public class SalesController {
         } else if (cmbQuickMedicine.getValue() != null) {
             handleQuickSelect();
         } else {
-            showError("ادخل الباركود أو اختر دواء لإضافته إلى السلة.");
+            showError("Enter the barcode or pick a medicine to add it to the cart.");
         }
     }
 
@@ -265,7 +265,7 @@ public class SalesController {
     // وأهم تحقق: مجموع الكمية في السلة ما يزيدش عن الرصيد الصالح للبيع.
     private void addMedicineToCart(Medicine med, int qty) {
         if (qty <= 0) {
-            showError("الكمية يجب أن تكون أكبر من الصفر.");
+            showError("Quantity must be greater than zero.");
             return;
         }
 
@@ -282,7 +282,7 @@ public class SalesController {
 
         int requestedTotal = existingInCart + qty;
         if (requestedTotal > med.getSellableStock()) {
-            showError("الكمية المطلوبة (" + requestedTotal + ") تتجاوز الرصيد الصالح للبيع (" + med.getSellableStock() + ") لهذا الدواء!");
+            showError("Requested quantity (" + requestedTotal + ") exceeds the sellable stock (" + med.getSellableStock() + ") for this medicine!");
             return;
         }
 
@@ -304,7 +304,7 @@ public class SalesController {
             subtotal = subtotal.add(item.getSubtotalEgp());
         }
         currentSubtotal = subtotal;
-        lblSubtotal.setText(String.format("%.2f ج.م", currentSubtotal));
+        lblSubtotal.setText(String.format("%.2f EGP", currentSubtotal));
 
         BigDecimal discountPct = BigDecimal.ZERO;
         try {
@@ -319,10 +319,10 @@ public class SalesController {
 
         BigDecimal discountAmt = currentSubtotal.multiply(discountPct)
                 .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
-        lblDiscountAmount.setText(String.format("%.2f ج.م", discountAmt));
+        lblDiscountAmount.setText(String.format("%.2f EGP", discountAmt));
 
         currentNetTotal = currentSubtotal.subtract(discountAmt).setScale(2, RoundingMode.HALF_UP);
-        lblNetTotal.setText(String.format("%.2f ج.م", currentNetTotal));
+        lblNetTotal.setText(String.format("%.2f EGP", currentNetTotal));
 
         calculateChange();
     }
@@ -339,9 +339,9 @@ public class SalesController {
 
         if (paid.compareTo(currentNetTotal) >= 0 && currentNetTotal.compareTo(BigDecimal.ZERO) > 0) {
             BigDecimal change = paid.subtract(currentNetTotal);
-            lblChangeDue.setText(String.format("%.2f ج.م", change));
+            lblChangeDue.setText(String.format("%.2f EGP", change));
         } else {
-            lblChangeDue.setText("0.00 ج.م");
+            lblChangeDue.setText("0.00 EGP");
         }
     }
 
@@ -361,7 +361,7 @@ public class SalesController {
     //  4) يعرض فاتورة فيها كل التفاصيل. 5) يفضّي السلة ويحدّث الأرصدة والسجل.
     public void handleCompleteSale() {
         if (cartItems.isEmpty()) {
-            showError("سلة المشتريات فارغة! أضف أدوية أولاً.");
+            showError("The cart is empty. Add medicines first.");
             return;
         }
 
@@ -378,12 +378,12 @@ public class SalesController {
                 try {
                     paid = new BigDecimal(paidText);
                 } catch (NumberFormatException e) {
-                    showError("المبلغ المدفوع غير صحيح!");
+                    showError("The paid amount is not valid!");
                     return;
                 }
             }
             if (paid.compareTo(currentNetTotal) < 0) {
-                showError("المبلغ المدفوع (" + String.format("%.2f", paid) + " ج.م) أقل من إجمالي الفاتورة المطلوب (" + String.format("%.2f", currentNetTotal) + " ج.م)!");
+                showError("Paid amount (" + String.format("%.2f", paid) + " EGP) is less than the invoice total (" + String.format("%.2f", currentNetTotal) + " EGP)!");
                 return;
             }
         }
@@ -400,18 +400,18 @@ public class SalesController {
 
             // بنعرض إيصال فيه رقم الفاتورة والإجمالي والباقي، عشان الكاشير يوريه أو يطبعه للعميل.
             Alert receipt = new Alert(Alert.AlertType.INFORMATION);
-            receipt.setTitle("تم إتمام عملية البيع بنجاح");
-            receipt.setHeaderText("فاتورة بيع رقم #" + sale.getSaleId() + " (FEFO صرف آلي)");
+            receipt.setTitle("Sale Completed");
+            receipt.setHeaderText("Sale invoice #" + sale.getSaleId() + " (FEFO auto-allocation)");
             receipt.setContentText(String.format("""
-                التاريخ: %s
-                طريقة الدفع: %s
-                المجموع الفرعي: %.2f ج.م
-                الخصم: %s
-                الصافي المحصل: %.2f ج.م
-                المدفوع: %.2f ج.م
-                الباقي للعميل: %.2f ج.م
+                Date: %s
+                Payment method: %s
+                Subtotal: %.2f EGP
+                Discount: %s
+                Net collected: %.2f EGP
+                Paid: %.2f EGP
+                Change due: %.2f EGP
                 
-                تم تحديث الأرصدة المخزنية بنجاح.
+                Stock balances were updated successfully.
                 """,
                 sale.getSaleDate(),
                 paymentMethod,
@@ -428,7 +428,7 @@ public class SalesController {
             loadSalesHistory();
 
         } catch (Exception e) {
-            showError("فشل تنفيذ عملية البيع: " + e.getMessage());
+            showError("Failed to complete the sale: " + e.getMessage());
         }
     }
 
@@ -448,7 +448,7 @@ public class SalesController {
 
             tblSalesHistory.setItems(FXCollections.observableArrayList(filtered));
         } catch (SQLException e) {
-            showError("فشل تحميل سجل المبيعات: " + e.getMessage());
+            showError("Failed to load the sales history: " + e.getMessage());
         }
     }
 
@@ -456,30 +456,30 @@ public class SalesController {
     // وفيه عمود التشغيلة اللي اتصرفت — ده اللي يثبت للدكتور إن FEFO اشتغل فعلًا.
     private void showSaleDetailsModal(Sale sale) {
         Dialog<Void> dialog = new Dialog<>();
-        dialog.setTitle("تفاصيل فاتورة البيع رقم #" + sale.getSaleId());
-        dialog.setHeaderText("تاريخ الصرف: " + sale.getSaleDate() + " | الدفع: " + sale.getPaymentMethod() 
-            + " | الإجمالي: " + String.format("%.2f ج.م", sale.getTotalAmountEgp()));
+        dialog.setTitle("Sale Invoice Items - Sale #" + sale.getSaleId());
+        dialog.setHeaderText("Sale date: " + sale.getSaleDate() + " | Payment: " + sale.getPaymentMethod() 
+            + " | Total: " + String.format("%.2f EGP", sale.getTotalAmountEgp()));
         dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
 
         TableView<SaleItem> table = new TableView<>();
-        TableColumn<SaleItem, String> colMed = new TableColumn<>("اسم الدواء");
+        TableColumn<SaleItem, String> colMed = new TableColumn<>("Medicine Name");
         colMed.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getMedicineName()));
         colMed.setPrefWidth(220);
 
-        TableColumn<SaleItem, String> colBatch = new TableColumn<>("التشغيلة المخصومة (FEFO Batch)");
+        TableColumn<SaleItem, String> colBatch = new TableColumn<>("Batch Used (FEFO)");
         colBatch.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getBatchNumber()));
         colBatch.setPrefWidth(180);
 
-        TableColumn<SaleItem, Number> colQty = new TableColumn<>("الكمية المصروفة");
+        TableColumn<SaleItem, Number> colQty = new TableColumn<>("Quantity Dispensed");
         colQty.setCellValueFactory(d -> new SimpleIntegerProperty(d.getValue().getQuantity()));
         colQty.setPrefWidth(110);
 
-        TableColumn<SaleItem, String> colPrice = new TableColumn<>("سعر الوحدة");
-        colPrice.setCellValueFactory(d -> new SimpleStringProperty(String.format("%.2f ج.م", d.getValue().getUnitPriceEgp())));
+        TableColumn<SaleItem, String> colPrice = new TableColumn<>("Unit Price");
+        colPrice.setCellValueFactory(d -> new SimpleStringProperty(String.format("%.2f EGP", d.getValue().getUnitPriceEgp())));
         colPrice.setPrefWidth(110);
 
-        TableColumn<SaleItem, String> colLine = new TableColumn<>("إجمالي البند");
-        colLine.setCellValueFactory(d -> new SimpleStringProperty(String.format("%.2f ج.م", d.getValue().getLineTotalEgp())));
+        TableColumn<SaleItem, String> colLine = new TableColumn<>("Line Total");
+        colLine.setCellValueFactory(d -> new SimpleStringProperty(String.format("%.2f EGP", d.getValue().getLineTotalEgp())));
         colLine.setPrefWidth(120);
 
         table.getColumns().addAll(colMed, colBatch, colQty, colPrice, colLine);
@@ -490,7 +490,7 @@ public class SalesController {
             List<SaleItem> items = salesService.getDetails(sale.getSaleId());
             table.setItems(FXCollections.observableArrayList(items));
         } catch (SQLException e) {
-            showError("فشل تحميل بنود الفاتورة: " + e.getMessage());
+            showError("Failed to load the invoice items: " + e.getMessage());
         }
 
         VBox content = new VBox(10, table);
@@ -501,7 +501,7 @@ public class SalesController {
     // رسالة خطأ موحّدة للشاشة.
     private void showError(String msg) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setTitle("تنبيه");
+        alert.setTitle("Alert");
         alert.setHeaderText(null);
         alert.setContentText(msg);
         alert.showAndWait();

@@ -55,8 +55,8 @@ public class SuppliersController {
     // قائمة الحالة (الكل/نشط/معطل) + Listener على البحث والفلتر:
     // أي حرف تكتبه بينادي loadSuppliers فورًا — كده مفيش زرار بحث مطلوب.
     private void setupFilters() {
-        cmbStatusFilter.setItems(FXCollections.observableArrayList("الكل (All)", "نشط (Active)", "معطل (Inactive)"));
-        cmbStatusFilter.setValue("الكل (All)");
+        cmbStatusFilter.setItems(FXCollections.observableArrayList("All", "Active", "Inactive"));
+        cmbStatusFilter.setValue("All");
 
         txtSearch.textProperty().addListener((obs, oldVal, newVal) -> loadSuppliers());
         cmbStatusFilter.valueProperty().addListener((obs, oldVal, newVal) -> loadSuppliers());
@@ -83,7 +83,7 @@ public class SuppliersController {
                 if (empty || active == null) {
                     setGraphic(null);
                 } else {
-                    Label badge = new Label(active ? "نشط" : "معطل");
+                    Label badge = new Label(active ? "Active" : "Inactive");
                     badge.getStyleClass().add(active ? "badge-active" : "badge-inactive");
                     setGraphic(badge);
                 }
@@ -93,8 +93,8 @@ public class SuppliersController {
         // عمود الأزرار: زرار تعديل وزرار تعطيل/تفعيل في كل صف.
         // كل زرار بياخد الصف بتاعه من getTableRow().getItem() عشان يعرف يعدل مين.
         colActions.setCellFactory(col -> new TableCell<>() {
-            private final Button btnEdit = new Button("تعديل");
-            private final Button btnToggle = new Button("تعطيل/تفعيل");
+            private final Button btnEdit = new Button("Edit");
+            private final Button btnToggle = new Button("Toggle");
             private final HBox pane = new HBox(6, btnEdit, btnToggle);
 
             {
@@ -113,7 +113,7 @@ public class SuppliersController {
                             supplierDAO.setStatus(s.getSupplierId(), !s.isActive());
                             loadSuppliers();
                         } catch (SQLException ex) {
-                            showError("خطأ في تحديث الحالة: " + ex.getMessage());
+                            showError("Failed to update status: " + ex.getMessage());
                         }
                     }
                 });
@@ -135,13 +135,13 @@ public class SuppliersController {
             String query = txtSearch.getText();
             String status = cmbStatusFilter.getValue();
             Boolean activeOnly = null;
-            if ("نشط (Active)".equals(status)) activeOnly = true;
-            else if ("معطل (Inactive)".equals(status)) activeOnly = false;
+            if ("Active".equals(status)) activeOnly = true;
+            else if ("Inactive".equals(status)) activeOnly = false;
 
             List<Supplier> list = supplierDAO.getSuppliers(query, activeOnly);
             tblSuppliers.setItems(FXCollections.observableArrayList(list));
         } catch (SQLException e) {
-            showError("فشل تحميل الموردين: " + e.getMessage());
+            showError("Failed to load suppliers: " + e.getMessage());
         }
     }
 
@@ -156,10 +156,10 @@ public class SuppliersController {
     // setResultConverter بياخد اللي المستخدم كتبه ويحوّله لكائن Supplier قبل ما النافذة تقفل.
     private void showSupplierDialog(Supplier existing) {
         Dialog<Supplier> dialog = new Dialog<>();
-        dialog.setTitle(existing == null ? "إضافة مورد جديد" : "تعديل بيانات المورد");
-        dialog.setHeaderText(existing == null ? "تسجيل شركة توريد أدوية جديدة" : "تعديل بيانات: " + existing.getSupplierName());
+        dialog.setTitle(existing == null ? "New Supplier" : "Edit Supplier");
+        dialog.setHeaderText(existing == null ? "Register a new medicine supplier" : "Edit: " + existing.getSupplierName());
 
-        ButtonType btnSaveType = new ButtonType("حفظ البيانات", ButtonBar.ButtonData.OK_DONE);
+        ButtonType btnSaveType = new ButtonType("Save", ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().addAll(btnSaveType, ButtonType.CANCEL);
 
         GridPane grid = new GridPane();
@@ -168,19 +168,19 @@ public class SuppliersController {
         grid.setPadding(new Insets(20, 20, 10, 10));
 
         TextField nameField = new TextField(existing != null ? existing.getSupplierName() : "");
-        nameField.setPromptText("اسم الشركة أو الموزع");
+        nameField.setPromptText("Company or distributor name");
 
         TextField phoneField = new TextField(existing != null && existing.getPhone() != null ? existing.getPhone() : "");
-        phoneField.setPromptText("رقم الهاتف أو الجوال");
+        phoneField.setPromptText("Phone or mobile number");
 
         TextField addressField = new TextField(existing != null && existing.getAddress() != null ? existing.getAddress() : "");
-        addressField.setPromptText("العنوان أو المدينة");
+        addressField.setPromptText("Address or city");
 
-        grid.add(new Label("اسم الشركة / المورد: *"), 0, 0);
+        grid.add(new Label("Company / Supplier Name: *"), 0, 0);
         grid.add(nameField, 1, 0);
-        grid.add(new Label("رقم الهاتف:"), 0, 1);
+        grid.add(new Label("Phone Number:"), 0, 1);
         grid.add(phoneField, 1, 1);
-        grid.add(new Label("العنوان / المقر:"), 0, 2);
+        grid.add(new Label("Address:"), 0, 2);
         grid.add(addressField, 1, 2);
 
         dialog.getDialogPane().setContent(grid);
@@ -189,7 +189,7 @@ public class SuppliersController {
             if (dialogButton == btnSaveType) {
                 String name = nameField.getText().trim();
                 if (name.isEmpty()) {
-                    showError("اسم المورد مطلوب!");
+                    showError("Supplier name is required!");
                     return null;
                 }
                 Supplier s = existing != null ? existing : new Supplier();
@@ -214,7 +214,7 @@ public class SuppliersController {
                 }
                 loadSuppliers();
             } catch (SQLException e) {
-                showError("خطأ بقاعدة البيانات: " + e.getMessage());
+                showError("Database error: " + e.getMessage());
             }
         });
     }
@@ -222,7 +222,7 @@ public class SuppliersController {
     // رسالة خطأ موحّدة — كل الأخطاء في الشاشة بتظهر بنفس الشكل.
     private void showError(String msg) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setTitle("تنبيه");
+        alert.setTitle("Alert");
         alert.setHeaderText(null);
         alert.setContentText(msg);
         alert.showAndWait();
