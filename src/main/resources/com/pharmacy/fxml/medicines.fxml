@@ -30,26 +30,26 @@
 
     <!-- شريط الفلاتر والبحث. -->
     <HBox spacing="12" styleClass="card" alignment="CENTER_LEFT">
-        <Label text="Search" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
+        <Label text="🔍 Search:" minWidth="-Infinity" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
         <!--
              حقل البحث بالاسم أو الباركود — بيعيد التحميل مع كل حرف.
         -->
         <TextField fx:id="txtSearch" promptText="Search by name or barcode..." prefWidth="280"/>
         
-        <Label text="Type" style="-fx-font-weight: bold; -fx-text-fill: #475569; -fx-padding: 0 0 0 10px;"/>
+        <Label text="Type" minWidth="-Infinity" style="-fx-font-weight: bold; -fx-text-fill: #475569; -fx-padding: 0 0 0 10px;"/>
         <!--
              فلتر التصنيف: قائمته بتتملا من الكود بالتصنيفات الستة + "الكل".
         -->
         <ComboBox fx:id="cmbCategoryFilter" prefWidth="160"/>
 
-        <Label text="Status" style="-fx-font-weight: bold; -fx-text-fill: #475569; -fx-padding: 0 0 0 10px;"/>
+        <Label text="Status" minWidth="-Infinity" style="-fx-font-weight: bold; -fx-text-fill: #475569; -fx-padding: 0 0 0 10px;"/>
         <!--
              فلتر الحالة: الكل / نشط / معطل.
         -->
         <ComboBox fx:id="cmbStatusFilter" prefWidth="120"/>
 
         <Region HBox.hgrow="ALWAYS"/>
-        <Button text="Reset" styleClass="btn-secondary" onAction="#handleClearFilters"/>
+        <Button text="Reset" minWidth="-Infinity" styleClass="btn-secondary" onAction="#handleClearFilters"/>
     </HBox>
 
     <VBox styleClass="card" VBox.vgrow="ALWAYS">

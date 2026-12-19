@@ -36,20 +36,20 @@
 
                     <!-- شريط البحث السريع والإضافة. -->
                     <HBox spacing="10" styleClass="card" alignment="CENTER_LEFT">
-                        <Label text="Barcode" style="-fx-font-weight: bold; -fx-text-fill: #334155;"/>
+                        <Label text="🔍 Barcode" minWidth="-Infinity" style="-fx-font-weight: bold; -fx-text-fill: #334155;"/>
                         <!--
                              حقل الباركود: Enter فيه بينادي البحث ويضيف الدواء للسلة على طول (سرعة الكاشير).
                         -->
-                        <TextField fx:id="txtBarcodeSearch" promptText="Scan the barcode or type the medicine name and press Enter..."
+                        <TextField fx:id="txtBarcodeSearch" promptText="Scan barcode or type medicine name..."
                                    prefWidth="300" onAction="#handleSearchEnter"/>
 
-                        <Label text="Qty" style="-fx-font-weight: bold; -fx-text-fill: #334155;"/>
+                        <Label text="Qty" minWidth="-Infinity" style="-fx-font-weight: bold; -fx-text-fill: #334155;"/>
                         <Spinner fx:id="spnQuantity" prefWidth="90" editable="true"/>
 
                         <!--
                              زرار "إضافة للسلة": بيشتغل بالباركود أو بالاختيار من القائمة.
                         -->
-                        <Button text="➕ Add" styleClass="btn-primary" onAction="#handleAddToCart"/>
+                        <Button text="➕ Add" minWidth="-Infinity" styleClass="btn-primary" onAction="#handleAddToCart"/>
 
                         <Region HBox.hgrow="ALWAYS"/>
                         <Label fx:id="lblAvailableStockPrompt" text="" style="-fx-font-weight: bold; -fx-text-fill: #0284c7;"/>
@@ -79,7 +79,7 @@
                         <TableView fx:id="tblCart" VBox.vgrow="ALWAYS">
                             <columns>
                                 <TableColumn fx:id="colCartName" text="Medicine Name" prefWidth="250"/>
-                                <TableColumn fx:id="colCartPrice" text="Unit Price (EGP)" prefWidth="130"/>
+                                <TableColumn fx:id="colCartPrice" text="Price (EGP)" prefWidth="130"/>
                                 <TableColumn fx:id="colCartQty" text="Quantity" prefWidth="110"/>
                                 <TableColumn fx:id="colCartTotal" text="Total (EGP)" prefWidth="140"/>
                                 <TableColumn fx:id="colCartAction" text="Remove" prefWidth="85"/>
@@ -180,8 +180,8 @@
                         <columns>
                             <TableColumn fx:id="colHistSaleId" text="ID" prefWidth="90"/>
                             <TableColumn fx:id="colHistSaleDate" text="Date &amp; Time" prefWidth="180"/>
-                            <TableColumn fx:id="colHistSaleMethod" text="Payment Method" prefWidth="130"/>
-                            <TableColumn fx:id="colHistSaleTotal" text="Total Amount (EGP)" prefWidth="160"/>
+                            <TableColumn fx:id="colHistSaleMethod" text="Payment" prefWidth="130"/>
+                            <TableColumn fx:id="colHistSaleTotal" text="Total (EGP)" prefWidth="160"/>
                             <TableColumn fx:id="colHistSaleActions" text="Items" prefWidth="180"/>
                         </columns>
                     </TableView>

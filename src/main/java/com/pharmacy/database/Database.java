@@ -256,12 +256,12 @@ public class Database {
                 // لو الدكتور سأل: إزاي البيانات دي بتوضح الـ FEFO؟ دواء رقم 1 له تشغيلتين بتواريخ صلاحية مختلفة، فالبيع لازم ياخد من اللي تنتهي بعد 60 يوم قبل اللي بعد سنة.
                 stmt.execute("""
                     INSERT INTO purchase_items (purchase_id, medicine_id, batch_number, expiry_date, quantity_received, quantity_remaining, unit_cost_piasters) VALUES
-                    (1, 1, 'BATCH-P1', date('now', '+60 days'), 20, 20, 3500),
-                    (1, 1, 'BATCH-P2', date('now', '+365 days'), 30, 30, 3500),
-                    (1, 2, 'BATCH-A1', date('now', '+180 days'), 15, 15, 7500),
-                    (1, 3, 'BATCH-V1', date('now', '+400 days'), 25, 25, 2400),
-                    (1, 4, 'BATCH-C1', date('now', '+90 days'), 15, 15, 2100),
-                    (1, 5, 'BATCH-S1', date('now', '+500 days'), 10, 10, 1500);
+                    (1, 1, 'P1', date('now', '+60 days'), 20, 20, 3500),
+                    (1, 1, 'P2', date('now', '+365 days'), 30, 30, 3500),
+                    (1, 2, 'A1', date('now', '+180 days'), 15, 15, 7500),
+                    (1, 3, 'V1', date('now', '+400 days'), 25, 25, 2400),
+                    (1, 4, 'C1', date('now', '+90 days'), 15, 15, 2100),
+                    (1, 5, 'S1', date('now', '+500 days'), 10, 10, 1500);
                 """);
             }
         } catch (SQLException e) {

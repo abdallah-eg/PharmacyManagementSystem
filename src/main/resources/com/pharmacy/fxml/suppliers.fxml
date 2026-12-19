@@ -31,20 +31,20 @@
     </HBox>
 
     <HBox spacing="12" styleClass="card" alignment="CENTER_LEFT">
-        <Label text="🔍 Search:" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
+        <Label text="🔍 Search:" minWidth="-Infinity" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
         <!--
              حقل البحث: مربوط بـ txtSearch في الكنترولر، وأي كتابة فيه بتعيد تحميل الجدول.
         -->
-        <TextField fx:id="txtSearch" promptText="Search by supplier name, phone number or address..." prefWidth="320"/>
+        <TextField fx:id="txtSearch" promptText="Search by name, phone or address..." prefWidth="320"/>
 
-        <Label text="Status:" style="-fx-font-weight: bold; -fx-text-fill: #475569; -fx-padding: 0 0 0 10px;"/>
+        <Label text="Status:" minWidth="-Infinity" style="-fx-font-weight: bold; -fx-text-fill: #475569; -fx-padding: 0 0 0 10px;"/>
         <!--
              فلتر الحالة: قائمته بتتملا من الكود (الكل/نشط/معطل) مش من الـ FXML.
         -->
         <ComboBox fx:id="cmbStatusFilter" prefWidth="140"/>
 
         <Region HBox.hgrow="ALWAYS"/>
-        <Button text="🔄 Refresh" styleClass="btn-secondary" onAction="#loadSuppliers"/>
+        <Button text="🔄 Refresh" minWidth="-Infinity" styleClass="btn-secondary" onAction="#loadSuppliers"/>
     </HBox>
 
     <VBox styleClass="card" VBox.vgrow="ALWAYS">

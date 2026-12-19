@@ -32,10 +32,10 @@
                     <!--
                          تاب المبيعات: تاريخ البداية والنهاية للفلترة.
                     -->
-                    <DatePicker fx:id="dpSalesFrom" prefWidth="140"/>
+                    <DatePicker fx:id="dpSalesFrom" prefWidth="165" minWidth="165"/>
 
                     <Label text="To:" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
-                    <DatePicker fx:id="dpSalesTo" prefWidth="140"/>
+                    <DatePicker fx:id="dpSalesTo" prefWidth="165" minWidth="165"/>
 
                     <!--
                          زرار استعراض التقرير: بينادي دالة الفلترة.
@@ -81,10 +81,10 @@
             <VBox spacing="12" style="-fx-padding: 14 0 0 0;">
                 <HBox spacing="12" styleClass="card" alignment="CENTER_LEFT">
                     <Label text="From:" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
-                    <DatePicker fx:id="dpPurchasesFrom" prefWidth="140"/>
+                    <DatePicker fx:id="dpPurchasesFrom" prefWidth="165" minWidth="165"/>
 
                     <Label text="To:" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
-                    <DatePicker fx:id="dpPurchasesTo" prefWidth="140"/>
+                    <DatePicker fx:id="dpPurchasesTo" prefWidth="165" minWidth="165"/>
 
                     <!--
                          تاب المشتريات: نفس الأزرار لكن على سجل التوريد.
@@ -145,8 +145,8 @@
                             <TableColumn fx:id="colRepLowName" text="Medicine Name" prefWidth="260"/>
                             <TableColumn fx:id="colRepLowCategory" text="Category" prefWidth="150"/>
                             <TableColumn fx:id="colRepLowStock" text="Stock" prefWidth="140"/>
-                            <TableColumn fx:id="colRepLowLimit" text="Reorder Level" prefWidth="120"/>
-                            <TableColumn fx:id="colRepLowPrice" text="Sale Price (EGP)" prefWidth="130"/>
+                            <TableColumn fx:id="colRepLowLimit" text="Reorder" prefWidth="120"/>
+                            <TableColumn fx:id="colRepLowPrice" text="Price (EGP)" prefWidth="130"/>
                         </columns>
                     </TableView>
                 </VBox>

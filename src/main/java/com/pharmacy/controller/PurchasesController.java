@@ -165,7 +165,7 @@ public class PurchasesController {
         });
 
         colHistActions.setCellFactory(col -> new TableCell<>() {
-            private final Button btnView = new Button("View Items");
+            private final Button btnView = new Button("View");
             {
                 btnView.getStyleClass().add("tbl-btn-edit");
                 btnView.setOnAction(e -> {

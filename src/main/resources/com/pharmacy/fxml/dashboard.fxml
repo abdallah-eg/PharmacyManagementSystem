@@ -43,7 +43,7 @@
                 <Label fx:id="lblTotalStock" text="0" styleClass="kpi-value"/>
             </VBox>
             <VBox styleClass="kpi-card, kpi-highlight-teal" HBox.hgrow="ALWAYS">
-                <Label text="Today's Collected Sales (EGP)" styleClass="kpi-title"/>
+                <Label text="Today's Sales (EGP)" styleClass="kpi-title"/>
                 <Label fx:id="lblTodaySales" text="0.00" styleClass="kpi-value"/>
             </VBox>
             <VBox styleClass="kpi-card, kpi-highlight-amber" HBox.hgrow="ALWAYS">
@@ -91,8 +91,8 @@
                 <TableView fx:id="tblExpiry" prefHeight="220">
                     <columns>
                         <TableColumn fx:id="colExpName" text="Medicine Name" prefWidth="180"/>
-                        <TableColumn fx:id="colExpBatch" text="Batch No." prefWidth="90"/>
-                        <TableColumn fx:id="colExpDate" text="Expiry Date" prefWidth="100"/>
+                        <TableColumn fx:id="colExpBatch" text="Batch" prefWidth="90"/>
+                        <TableColumn fx:id="colExpDate" text="Expiry" prefWidth="100"/>
                         <TableColumn fx:id="colExpRemaining" text="Left" prefWidth="70"/>
                         <TableColumn fx:id="colExpStatus" text="Status" prefWidth="100"/>
                     </columns>

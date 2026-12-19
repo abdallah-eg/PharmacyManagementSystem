@@ -49,7 +49,7 @@
                     </VBox>
 
                     <VBox spacing="4" prefWidth="160">
-                        <Label text="Purchase / Receipt Date:" style="-fx-font-weight: bold; -fx-text-fill: #334155;"/>
+                        <Label text="Purchase Date:" style="-fx-font-weight: bold; -fx-text-fill: #334155;"/>
                         <!--
                              تاريخ الفاتورة: افتراضيًا النهاردة.
                         -->
@@ -74,7 +74,7 @@
                         <Label text="Medicine *" GridPane.columnIndex="0" GridPane.rowIndex="0" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
                         <Label text="Batch No. *" GridPane.columnIndex="1" GridPane.rowIndex="0" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
                         <Label text="Expiry Date *" GridPane.columnIndex="2" GridPane.rowIndex="0" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
-                        <Label text="Qty (Boxes) *" GridPane.columnIndex="3" GridPane.rowIndex="0" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
+                        <Label text="Qty (Box) *" GridPane.columnIndex="3" GridPane.rowIndex="0" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
                         <Label text="Cost (EGP) *" GridPane.columnIndex="4" GridPane.rowIndex="0" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
                         <Label text="Action" GridPane.columnIndex="5" GridPane.rowIndex="0" style="-fx-font-weight: bold; -fx-text-fill: #475569;"/>
 
@@ -162,8 +162,8 @@
                             <TableColumn fx:id="colHistId" text="ID" prefWidth="85"/>
                             <TableColumn fx:id="colHistInvoice" text="Invoice No." prefWidth="150"/>
                             <TableColumn fx:id="colHistSupplier" text="Supplier / Company" prefWidth="250"/>
-                            <TableColumn fx:id="colHistDate" text="Purchase Date" prefWidth="130"/>
-                            <TableColumn fx:id="colHistTotal" text="Invoice Total (EGP)" prefWidth="150"/>
+                            <TableColumn fx:id="colHistDate" text="Date" prefWidth="130"/>
+                            <TableColumn fx:id="colHistTotal" text="Total (EGP)" prefWidth="150"/>
                             <TableColumn fx:id="colHistItems" text="Items" prefWidth="100"/>
                             <TableColumn fx:id="colHistActions" text="Item Details" prefWidth="120"/>
                         </columns>
